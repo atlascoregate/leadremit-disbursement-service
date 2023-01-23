@@ -1,0 +1,106 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Utilities\Helpers;
+use App\Models\Transaction;
+use Illuminate\Http\Request;
+use App\Enum\TransactionStatus;
+use App\Services\SwitchService;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\Transfer\DisbursmentRequest;
+use App\Http\Requests\Api\Transfer\BulkDisbursmentRequest;
+
+
+class DisbursementController extends Controller
+{
+    public function requery($reference)
+    {
+        $user = $this->getUser();
+        $transaction = Transaction::where('user_id', $user->id)->where('id', $reference)
+            ->orWhere('reference', $reference)
+            ->first();
+
+        if (!$transaction) $this->errorResponder(null, 403, 'Transaction not found');
+
+        if(!$this->isInFinalState($transaction)){
+            $transaction = SwitchService::requery($transaction);
+        }
+
+        $transaction = $transaction->cleanResponse();
+        return $this->successResponder($transaction);
+    }
+
+    private function isInFinalState($transaction){
+        return in_array($transaction->status, [TransactionStatus::FAILED, TransactionStatus::SUCCESSFUL]);
+    }
+
+
+    public function disbursePush(Request $request)
+    {
+        $response = [];
+        $transactions = Transaction::where('is_processed', false)
+            ->get();
+        foreach ($transactions as $transaction) {
+            $transaction = SwitchService::processQueueDisbursement($transaction);
+            $unit_response = $transaction->cleanResponse();
+            array_push($response, $unit_response);
+        }
+        return $this->successResponder($response);
+    }
+
+
+    public function disburseQueue(DisbursmentRequest $request)
+    {
+        $data = $request->all();
+        $user = $this->getUser();
+        $reference = Helpers::tnxReference();
+        $charge = $this->getCharge($user, $data['amount']);
+
+        $wallet = $user->checkAccount($data['amount'] + $charge);
+
+        if (!$wallet) return $this->errorResponder(null, 403, 'Insufficient funds to complete payout');
+
+        $transaction =  SwitchService::queueDisbursement($user, $data, $reference, $charge);
+        $response = $transaction->cleanResponse();
+        return $this->successResponder($response);
+    }
+
+    public function disburse(DisbursmentRequest $request)
+    {
+        $data = $request->all();
+        $user = $this->getUser();
+        $reference = Helpers::tnxReference();
+        $charge = $this->getCharge($user, $data['amount']);
+
+        $wallet = $user->checkAccount($data['amount'] + $charge);
+
+        if (!$wallet) return $this->errorResponder(null, 403, 'Insufficient funds to complete payout');
+
+        $transaction = SwitchService::disburse($user, $data, $reference, $charge);
+        $response = $transaction->cleanResponse();
+        return $this->successResponder($response);
+    }
+
+    public function disburseBulk(BulkDisbursmentRequest $request)
+    {
+        $disbursments = $request->data;
+        $user = $this->getUser();
+        $response = [];
+
+        foreach ($disbursments as $data) {
+            $reference = Helpers::tnxReference();
+            $charge = $this->getCharge($user);
+
+            $wallet = $user->checkAccount($data['amount'] + $charge);
+
+            if (!$wallet) return $this->errorResponder(null, 403, 'Insufficient funds to complete bulk payout');
+
+            $transaction = SwitchService::queueDisbursement($user, $data, $reference, $charge);
+            $unit_response = $transaction->cleanResponse();
+            array_push($response, $unit_response);
+        }
+
+        return $this->successResponder($response);
+    }
+}
