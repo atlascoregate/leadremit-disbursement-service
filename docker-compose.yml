@@ -5,7 +5,7 @@ networks:
 
 
 services:
-  redis:
+  disbursement-redis:
     container_name: disbursement-redis
     image: redis:latest
     ports:
