@@ -1,0 +1,29 @@
+version: '3.8'
+
+networks:
+  sare-network:
+
+
+services:
+  redis:
+    container_name: disbursement-redis
+    image: redis:latest
+    ports:
+      - "7001:6379"
+    networks:
+      - sare-network
+  sare-disbursement:
+    container_name: sare-disbursement
+    build:
+      context: .
+      dockerfile: ./src/Dockerfile
+    restart: always
+    ports:
+      - '8000:80'
+    volumes:
+      - ./src:/var/www/html
+      - ./apache/default.conf:/etc/apache2/sites-enabled/000-default.conf
+    depends_on:
+      - disbursement-redis
+    networks:
+      - sare-network
