@@ -1,9 +1,5 @@
 version: '3.8'
 
-networks:
-  sare-network:
-
-
 services:
   disbursement-redis:
     container_name: disbursement-redis
@@ -27,3 +23,8 @@ services:
       - disbursement-redis
     networks:
       - sare-network
+networks:
+  default:
+    external:
+      name : sare-network
+      
