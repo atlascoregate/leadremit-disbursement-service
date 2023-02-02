@@ -35,6 +35,7 @@ class Transaction extends Model
         $log->comment = $data['comment'] ?? null;
         $log->session_id = $data['session_id'] ?? null;
         $log->enable_webhook = $data['enable_webhook'] ?? false;
+        $log->callback_sent_at = date('Y-m-d H:i:s');
         $log->save();
         return $log;
     }

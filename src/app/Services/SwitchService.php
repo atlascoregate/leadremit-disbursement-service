@@ -19,7 +19,7 @@ class SwitchService
 
     private function getService($service)
     {
-        $service = ChanelSwitch::where('service', Services::ACCOUNT)->first();
+        $service = ChanelSwitch::where('service', $service)->first();
         return $service->chanel;
     }
 
