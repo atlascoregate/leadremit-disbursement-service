@@ -21,4 +21,11 @@ class BanksController extends Controller
         $response = SwitchService::lookup($data);
         return $this->successResponder($response);
     }
+
+    public function verifyDirect(VerifyRequest $request)
+    {
+        $data = $request->all();
+        $response = SwitchService::lookup($data);
+        return $this->successResponder($response);
+    }
 }

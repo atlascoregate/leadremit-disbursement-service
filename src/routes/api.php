@@ -3,7 +3,7 @@
 use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix' => 'v1'], function () {
-
+    Route::post('/verify-account-direct', 'BanksController@verifyDirect');
     Route::group(['middleware' => 'validate-api-key'], function () {
 
         Route::get('/banks', 'BanksController@banks');
