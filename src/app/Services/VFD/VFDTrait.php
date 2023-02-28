@@ -2,7 +2,7 @@
 
 namespace App\Services\VFD;
 
-use App\Enum\Chanel;
+use App\Enum\Channel;
 use App\Models\User;
 use GuzzleHttp\Client;
 use App\Models\Transaction;
@@ -235,7 +235,7 @@ trait VFDTrait
             'narration' => $data['narration'] ?? null,
             'customer_reference' => $data['customer_reference'] ?? null,
             'enable_webhook' => $user->enable_webhook,
-            'chanel' => Chanel::VFD,
+            'chanel' => Channel::VFD,
         ];
         return Transaction::logTransaction($txn_data);
     }

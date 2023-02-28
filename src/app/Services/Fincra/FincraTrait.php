@@ -2,7 +2,7 @@
 
 namespace App\Services\Fincra;
 
-use App\Enum\Chanel;
+use App\Enum\Channel;
 use App\Models\ApiLog;
 use App\Models\Charge;
 use GuzzleHttp\Client;
@@ -201,7 +201,7 @@ trait FincraTrait
             'narration' => $data['narration'] ?? null,
             'customer_reference' => $data['customer_reference'] ?? null,
             'enable_webhook' => $user->enable_webhook,
-            'chanel' => Chanel::FINCRA,
+            'chanel' => Channel::FINCRA,
         ];
         return Transaction::logTransaction($txn_data);
     }

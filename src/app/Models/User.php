@@ -4,7 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 
-use App\Enum\Chanel;
+use App\Enum\Channel;
 use App\Enum\LogType;
 use Laravel\Passport\HasApiTokens;
 use Illuminate\Notifications\Notifiable;

@@ -2,7 +2,7 @@
 
 namespace App\Enum;
 
-class Chanel
+class Channel
 {
     const VFD = 'vfd';
     const MPGS = 'mpgs';

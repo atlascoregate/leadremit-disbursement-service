@@ -2,7 +2,7 @@
 
 namespace App\Services\Fincra;
 
-use App\Enum\Chanel;
+use App\Enum\Channel;
 use App\Services\Fincra\Fincra;
 use App\Interface\AccountInterface;
 use App\Services\BankOperation\StoreAccount;
@@ -18,7 +18,7 @@ class FincraAccount extends Fincra implements AccountInterface
     public function lookup()
     {
         $data = $this->data;
-        $bank_data =  (new StoreAccount($data['account_number'], $data['bank_code'], Chanel::FINCRA))->get();
+        $bank_data =  (new StoreAccount($data['account_number'], $data['bank_code'], Channel::FINCRA))->get();
         if (!$bank_data) {
 
 
@@ -32,7 +32,7 @@ class FincraAccount extends Fincra implements AccountInterface
             $response = $this->apiPost($endpoint, $payload);
             $this->checkResponse($response);
             $bank_data = $response->data;
-            (new StoreAccount($data['account_number'], $data['bank_code'], Chanel::FINCRA, $bank_data))->run();
+            (new StoreAccount($data['account_number'], $data['bank_code'], Channel::FINCRA, $bank_data))->run();
         }
         $bankDTO = (object) [
             "account_number" => $bank_data->accountNumber,
