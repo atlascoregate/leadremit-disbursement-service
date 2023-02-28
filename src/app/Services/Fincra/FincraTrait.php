@@ -175,6 +175,16 @@ trait FincraTrait
         $endpoint =  $this->constant('base_url') . '/disbursements/payouts';
         $response = $this->apiPost($endpoint, $payload);
 
+
+        // if (isset($response->success) && $response->success) {
+        //     $transaction = $this->updateTransaction($transaction, $response, TransactionStatus::PENDING, $recipient);
+        // } else  if (isset($response->success) && !$response->success && isset($response->error)) {
+        //     $transaction = $this->updateTransaction($transaction, $response, TransactionStatus::FAILED, $recipient);
+        //     $this->user->reverseAccount($transaction);
+        // }else{
+        //     $transaction = $this->updateRecipient($transaction, $recipient);
+        // }
+
         if ($this->isFailed($response)) {
             $transaction = $this->updateTransaction($transaction, $response, TransactionStatus::FAILED, $recipient);
             $this->user->reverseAccount($transaction);
@@ -211,8 +221,8 @@ trait FincraTrait
     {
         $transaction->status = $status;
         $transaction->recipient_name = $recipient?->account_name;
-        $transaction->chanel_comment = isset($response->message) ? $response->message : null;
-        $transaction->comment = isset($response->message) ? $response->message : null;
+        $transaction->chanel_comment = isset($response->error)  ? $response->error : (isset($response->message) ? $response->message : null);
+        $transaction->comment =  isset($response->error)  ? $response->error : (isset($response->message) ? $response->message : null);
         $transaction->chanel_reference = isset($response->data) ? $response->data->reference : null;
         $transaction->is_processed = true;
         $transaction->save();
