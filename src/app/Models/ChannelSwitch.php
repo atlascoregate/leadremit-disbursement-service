@@ -8,4 +8,5 @@ use Illuminate\Database\Eloquent\Model;
 class ChannelSwitch extends Model
 {
     use HasFactory;
+    protected $table = 'chanel_switches';
 }
