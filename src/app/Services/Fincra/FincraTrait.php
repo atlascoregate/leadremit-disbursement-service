@@ -205,7 +205,7 @@ trait FincraTrait
             'net_amount' => $data['amount'] + $charge,
             'charge' => $charge,
             'status' => TransactionStatus::PENDING,
-            'recipient_name' => $recipient?->name,
+            'recipient_name' => (!empty($data['recipient_name']))? $data['recipient_name'] : $recipient?->name,
             'recipient_bank_code' => $data['bank_code'],
             'recipient_account_number' => $data['account_number'],
             'narration' => $data['narration'] ?? null,
