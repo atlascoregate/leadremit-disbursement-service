@@ -30,5 +30,9 @@ RUN a2enmod rewrite
 
 RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
 
+COPY /src ./
+
+RUN composer update --no-dev --no-interaction
+
 RUN service apache2 restart
 
