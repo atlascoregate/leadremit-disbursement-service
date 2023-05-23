@@ -1,5 +1,6 @@
 FROM php:8.1-apache
 
+COPY /apache/default.conf /etc/apache2/sites-enabled/000-default.conf
 
 RUN apt-get update && apt-get install -y \
     curl \
@@ -35,4 +36,3 @@ COPY /src ./
 RUN composer update --no-dev --no-interaction
 
 RUN service apache2 restart
-
