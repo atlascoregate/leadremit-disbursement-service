@@ -92,7 +92,7 @@ build-production:
 deploy-staging:
   stage: deploy-staging
   dependencies:
-    - build
+    - build-staging
   image: 
     name: amazon/aws-cli
     entrypoint: [""]
