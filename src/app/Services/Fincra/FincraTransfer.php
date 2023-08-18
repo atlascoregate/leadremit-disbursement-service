@@ -2,8 +2,12 @@
 
 namespace App\Services\Fincra;
 
+use App\Enum\Channel;
+use App\Enum\LogType;
 use App\Trait\TransferTrait;
 use App\Jobs\DisbursementJob;
+use App\Jobs\WalletJob;
+use App\Models\User;
 use App\Services\Fincra\Fincra;
 
 class FincraTransfer extends Fincra
@@ -29,7 +33,9 @@ class FincraTransfer extends Fincra
             $this->charge,
             $this->data
         );
-        $this->user->debitAccount($transaction);
+        
+        $this->debit($transaction, $this->user);
+
         dispatch(new DisbursementJob($transaction));
         return $transaction;
     }
@@ -42,7 +48,8 @@ class FincraTransfer extends Fincra
             $this->charge,
             $this->data,
         );
-        $this->user->debitAccount($transaction);
+
+        $this->debit($transaction, $this->user);
 
         return $this->payout(
             $transaction,
@@ -51,4 +58,19 @@ class FincraTransfer extends Fincra
             $this->reference
         );
     }
+
+    private function debit(object $transaction, User $user)
+    {
+        $transactionData = [
+            "amount" => $transaction->net_amount,
+            "walletLogData" => [
+                "transaction_id" => $transaction->id,
+                "description" => "Disbursement for transaction with reference no : ". $transaction->reference,
+                "chanel" => Channel::FINCRA,
+                "transaction_type" => "disbursement"
+            ]
+        ];
+        WalletJob::dispatch($transactionData, $user, LogType::DEBIT);
+    }
+
 }
