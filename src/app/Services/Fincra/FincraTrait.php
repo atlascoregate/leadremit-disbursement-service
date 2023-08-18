@@ -3,13 +3,15 @@
 namespace App\Services\Fincra;
 
 use App\Enum\Channel;
+use App\Enum\LogType;
 use App\Models\ApiLog;
 use App\Models\Charge;
 use GuzzleHttp\Client;
 use App\Models\Transaction;
 use App\Enum\TransactionStatus;
 use App\Exceptions\ApiException;
-use Laravel\Passport\Bridge\User;
+use App\Jobs\WalletJob;
+use App\Models\User;
 
 trait FincraTrait
 {
@@ -116,7 +118,7 @@ trait FincraTrait
 
     public function checkTransaction($reference)
     {
-        $tnx = Transaction::where('chanel_reference', $reference)->first();
+        $tnx = Transaction::where('provider_reference', $reference)->first();
         return $tnx;
     }
 
@@ -176,20 +178,16 @@ trait FincraTrait
         $response = $this->apiPost($endpoint, $payload);
 
 
-        // if (isset($response->success) && $response->success) {
-        //     $transaction = $this->updateTransaction($transaction, $response, TransactionStatus::PENDING, $recipient);
-        // } else  if (isset($response->success) && !$response->success && isset($response->error)) {
-        //     $transaction = $this->updateTransaction($transaction, $response, TransactionStatus::FAILED, $recipient);
-        //     $this->user->reverseAccount($transaction);
-        // }else{
-        //     $transaction = $this->updateRecipient($transaction, $recipient);
-        // }
-
         if ($this->isFailed($response)) {
             $transaction = $this->updateTransaction($transaction, $response, TransactionStatus::FAILED, $recipient);
-            $this->user->reverseAccount($transaction);
+            //reverse transaction if failed
+            $this->reverseDebit($transaction, $user);
+
         } else if ($this->isSuccessfull($response)) {
-            $transaction = $this->updateTransaction($transaction, $response, TransactionStatus::PENDING, $recipient);
+            //complete debit leg
+            $this->completeDebit($transaction, $user);
+
+            $transaction = $this->updateTransaction($transaction, $response, TransactionStatus::SUCCESSFUL, $recipient);
         } else {
             $transaction = $this->updateRecipient($transaction, $recipient);
         }
@@ -220,11 +218,8 @@ trait FincraTrait
     public function updateTransaction($transaction, $response = null, $status = TransactionStatus::SUCCESSFUL, $recipient = null)
     {
         $transaction->status = $status;
-        $transaction->recipient_name = $recipient?->account_name;
-        $transaction->chanel_comment = isset($response->error)  ? $response->error : (isset($response->message) ? $response->message : null);
-        $transaction->comment =  isset($response->error)  ? $response->error : (isset($response->message) ? $response->message : null);
-        $transaction->chanel_reference = isset($response->data) ? $response->data->reference : null;
-        $transaction->is_processed = true;
+        $transaction->provider_status = isset($response->error)  ? $response->error : (isset($response->message) ? $response->message : null);
+        $transaction->provider_reference = isset($response->data) ? $response->data->reference : null;
         $transaction->save();
         return $transaction;
     }
@@ -240,11 +235,46 @@ trait FincraTrait
     public function updateTransactionStatus($transaction, $response, $status = TransactionStatus::SUCCESSFUL)
     {
         $transaction->status = $status;
-        $transaction->chanel_comment = isset($response->message) ? $response->message : null;
-        $transaction->chanel_reference = isset($response->data) ? $response->data->reference : null;
+        $transaction->provider_status = isset($response->message) ? $response->message : null;
+        $transaction->provider_reference = isset($response->data) ? $response->data->reference : null;
         $transaction->session_id = isset($response->data) ? $response->data->traceId : null;
-        $transaction->is_processed = true;
         $transaction->save();
         return $transaction;
     }
+
+
+    /**
+     * reverse transaction
+     */
+    public function reverseDebit(object $transaction, User $user)
+    {
+        $transactionData = [
+            "amount" => $transaction->net_amount,
+            "walletLogData" => [
+                "transaction_id" => $transaction->id,
+                "description" => "Reversal for - Disbursement with reference no : ". $transaction->reference,
+                "chanel" => Channel::FINCRA,
+                "transaction_type" => "disbursement"
+            ]
+        ];
+        WalletJob::dispatch($transactionData, $user, LogType::REVERSE_DEBIT);
+    }
+
+    /**
+     * Complete debit legs
+     */
+    public function completeDebit(object $transaction, User $user)
+    {
+        $transactionData = [
+            "amount" => $transaction->net_amount,
+            "walletLogData" => [
+                "transaction_id" => $transaction->id,
+                "description" => "Disbursement for transaction with reference no : ". $transaction->reference,
+                "chanel" => Channel::FINCRA,
+                "transaction_type" => "disbursement"
+            ]
+        ];
+        WalletJob::dispatch($transactionData, $user, LogType::DISBURSEMENT_DEBIT);
+    }
+
 }

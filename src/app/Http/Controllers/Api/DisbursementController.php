@@ -6,6 +6,7 @@ use App\Utilities\Helpers;
 use App\Models\Transaction;
 use Illuminate\Http\Request;
 use App\Enum\TransactionStatus;
+use App\Enum\TransactionTypes;
 use App\Services\SwitchService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Transfer\DisbursmentRequest;
@@ -39,7 +40,7 @@ class DisbursementController extends Controller
     public function disbursePush(Request $request)
     {
         $response = [];
-        $transactions = Transaction::where('is_processed', false)
+        $transactions = Transaction::where(['status'=> TransactionStatus::PENDING, 'transaction_type' => TransactionTypes::PAYOUT])
             ->get();
         foreach ($transactions as $transaction) {
             $transaction = SwitchService::processQueueDisbursement($transaction);
