@@ -100,7 +100,7 @@ class User extends Authenticatable
 
     public function balance(string $balanceType)
     {
-        return $this->hasOne(Wallet::class)->value($balanceType);
+        return $this->hasOne(Wallet::class)->value($balanceType) ?? 0;
     }
 
 
