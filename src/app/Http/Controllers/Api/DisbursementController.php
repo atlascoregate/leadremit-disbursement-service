@@ -18,11 +18,9 @@ class DisbursementController extends Controller
     public function requery($reference)
     {
         $user = $this->getUser();
-        $transaction = Transaction::where('user_id', $user->id)->where('id', $reference)
-            ->orWhere('reference', $reference)
-            ->first();
+        $transaction = Transaction::where(['user_id'=> $user->id, 'reference' => $reference ])->first();
 
-        if (!$transaction) $this->errorResponder(null, 403, 'Transaction not found');
+        if (!$transaction) return $this->errorResponder(null, 404, 'Transaction not found');
 
         if(!$this->isInFinalState($transaction)){
             $transaction = SwitchService::requery($transaction);
@@ -55,7 +53,12 @@ class DisbursementController extends Controller
     {
         $data = $request->all();
         $user = $this->getUser();
-        $reference = Helpers::tnxReference();
+        $reference = $data['customer_reference'] ?? Helpers::tnxReference();
+
+        $referenceCheck = Transaction::where(['user_id'=> $user->id, 'reference' => $reference, 'transaction_type' => TransactionTypes::PAYOUT])->first();
+
+        if(!empty($referenceCheck)) return $this->errorResponder(null, 400, 'Transaction validation error / Duplicate Reference');
+
         $charge = $this->getCharge($user, $data['amount']);
 
         $wallet = $user->checkAccount($data['amount'] + $charge);

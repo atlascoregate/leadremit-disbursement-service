@@ -29,8 +29,6 @@ class PayoutAccount extends Payout implements AccountInterface
         $data = $this->data;
         $bank_data =  (new StoreAccount($data['account_number'], $data['bank_code'], Channel::PAYOUT_SERVICE))->get();
         if (!$bank_data) {
-
-
             $endpoint = $this->constant('base_url') . '/transfers/account/lookup';
 
             $payload = [

@@ -67,19 +67,15 @@ class Transaction extends Model
 
     public function cleanResponse()
     {
+        $recipient = json_decode($this->recipient);
         $response = [
             'reference' => $this->reference,
             'amount' => $this->amount,
-            'net_amount' => $this->net_amount,
             'charge' => $this->charge,
             'status' => $this->status,
-            'narration' => $this->narration,
-            'comment' => $this->comment,
-            'channel_reference' => $this->chanel_reference,
-            'recipient_name' => $this->recipient_name,
-            'recipient_bank_code' => $this->recipient_bank_code,
-            'recipient_account_number' => $this->recipient_account_number,
-            'session_id' => $this->session_id
+            'recipient_name' => $recipient->recipient_name ?? null,
+            'recipient_bank_code' => $recipient->recipient_bank_code ?? null,
+            'recipient_account_number' => $recipient->recipient_account_number ?? null,
         ];
         return $response;
     }
