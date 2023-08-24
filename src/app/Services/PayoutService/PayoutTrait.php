@@ -105,7 +105,7 @@ trait PayoutTrait
 
     public function checkResponse($response)
     {
-        if (!$this->isSuccessfull($response)) throw new ApiException($response->error ?? json_encode($response));
+        if (!$this->isSuccessfull($response)) throw new ApiException($response->message ?? json_encode($response), 400);
         return false;
     }
 
@@ -193,8 +193,8 @@ trait PayoutTrait
     {
         $transaction->status = $status;
         $transaction->provider_status = isset($response->error)  ? $response->error : (isset($response->message) ? $response->message : null);
-        $transaction->provider_reference = isset($response->data) ? $response->data->reference : null;
-        $transaction->account_reference = isset($response->data) ? $response->data->channel : null;
+        $transaction->provider_reference = isset($response->data) ? $response->data->reference : 0;
+        $transaction->account_reference = isset($response->data) ? $response->data->channel : 0;
         $transaction->save();
         return $transaction;
     }
