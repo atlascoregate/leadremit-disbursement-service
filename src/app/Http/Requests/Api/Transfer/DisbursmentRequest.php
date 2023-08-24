@@ -11,7 +11,7 @@ class DisbursmentRequest extends ApiRequest
     public function rules()
     {
         return [
-            'bank_code' => 'required|exists:banks,code',
+            'bank_code' => 'required',
             'amount' => 'required',
             'account_number' => 'required',
 

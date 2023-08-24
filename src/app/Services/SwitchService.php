@@ -13,6 +13,10 @@ use App\Services\Fincra\FincraWebhook;
 use App\Services\Fincra\FincraTransfer;
 use App\Services\VFD\VFDTransferProcessor;
 use App\Services\Fincra\FincraTransferProcessor;
+use App\Services\PayoutService\PayoutAccount;
+use App\Services\PayoutService\PayoutTransfer;
+use App\Services\PayoutService\PayoutTransferProcessor;
+use App\Services\PayoutService\PayoutWebhook;
 
 class SwitchService
 {
@@ -20,7 +24,7 @@ class SwitchService
     private function getService($service)
     {
         $service = ChannelSwitch::where('service', $service)->first();
-        return $service ? $service->chanel : Channel::FINCRA;
+        return $service ? $service->chanel : Channel::PAYOUT_SERVICE;
     }
 
     public  static function handleWebhook($service, $data)
@@ -28,6 +32,8 @@ class SwitchService
         switch ($service) {
             case (Channel::FINCRA);
                 return (new FincraWebhook($data))->run();
+            case (Channel::PAYOUT_SERVICE);
+                return (new PayoutWebhook($data))->run();
             default;
                 throw new ApiException('Invalid Channel or channel not structured to handle this request');
         }
@@ -41,8 +47,10 @@ class SwitchService
                 return (new VFDTransferProcessor($transaction))->processQueue();
             case (Channel::FINCRA);
                 return (new FincraTransferProcessor($transaction))->processQueue();
+            case (Channel::PAYOUT_SERVICE);
+                return (new PayoutTransferProcessor($transaction))->processQueue();
             default;
-                return (new FincraTransferProcessor($transaction))->processQueue();
+                return (new PayoutTransferProcessor($transaction))->processQueue();
         }
     }
 
@@ -53,8 +61,10 @@ class SwitchService
                 return (new VFDTransferProcessor($transaction))->requery();
             case (Channel::FINCRA);
                 return (new FincraTransferProcessor($transaction))->requery();
+            case (Channel::PAYOUT_SERVICE);
+                return (new PayoutTransferProcessor($transaction))->requery();
             default;
-                return (new FincraTransferProcessor($transaction))->requery();
+                return (new PayoutTransferProcessor($transaction))->requery();
         }
     }
 
@@ -66,8 +76,10 @@ class SwitchService
                 return (new VFDTransfer($user, $data, $reference, $charge))->queue();
             case (Channel::FINCRA);
                 return (new FincraTransfer($user, $data, $reference, $charge))->queue();
+            case (Channel::PAYOUT_SERVICE);
+                return (new PayoutTransfer($user, $data, $reference, $charge))->queue();
             default;
-                return (new FincraTransfer($user, $data, $reference, $charge))->queue();
+                return (new PayoutTransfer($user, $data, $reference, $charge))->queue();
         }
     }
 
@@ -79,8 +91,10 @@ class SwitchService
                 return (new VFDTransfer($user, $data, $reference, $charge))->run();
             case (Channel::FINCRA);
                 return (new FincraTransfer($user, $data, $reference, $charge))->run();
+            case (Channel::PAYOUT_SERVICE);
+                return (new PayoutTransfer($user, $data, $reference, $charge))->run();
             default;
-                return (new FincraTransfer($user, $data, $reference, $charge))->run();
+                return (new PayoutTransfer($user, $data, $reference, $charge))->run();
         }
     }
 
@@ -92,8 +106,21 @@ class SwitchService
                 return (new VFDAccount($data))->lookup();
             case (Channel::FINCRA);
                 return (new FincraAccount($data))->lookup();
+            case (Channel::PAYOUT_SERVICE);
+                return (new PayoutAccount($data))->lookup();
             default;
-                return (new FincraAccount($data))->lookup();
+                return (new PayoutAccount($data))->lookup();
+        }
+    }
+
+    public static function getBankList()
+    {
+        $service = (new self)->getService(Services::PAYOUT);
+        switch ($service) {
+            case (Channel::PAYOUT_SERVICE);
+                return (new PayoutAccount())->getBankList();
+            default;
+                return (new PayoutAccount())->getBankList();
         }
     }
 }

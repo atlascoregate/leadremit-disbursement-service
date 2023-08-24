@@ -13,7 +13,7 @@ class BulkDisbursmentRequest extends ApiRequest
         return [
 
             "data"    => "required|array|max:50",
-            'data.*.bank_code' => 'required|exists:banks,code',
+            'data.*.bank_code' => 'required',
             'data.*.amount' => 'required',
             'data.*.account_number' => 'required',
             'data.*.narration' => 'sometimes',

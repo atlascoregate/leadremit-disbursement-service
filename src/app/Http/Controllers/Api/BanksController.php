@@ -6,12 +6,13 @@ use App\Models\Bank;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Transfer\VerifyRequest;
 use App\Services\SwitchService;
+use Illuminate\Support\Facades\Log;
 
 class BanksController extends Controller
 {
     public function banks()
     {
-        $response = Bank::select('name', 'code')->get();
+        $response = SwitchService::getBankList();
         return $this->successResponder($response);
     }
 

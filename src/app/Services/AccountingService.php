@@ -182,10 +182,7 @@ class AccountingService
         $existingAuditLog = AuditChecks::where('transaction_id', $transactionId)->whereIn('action', $actions)->first();
         if(!$existingAuditLog) return false;
 
-        //checks
-        if($existingAuditLog->debit_available_balance && $existingAuditLog->credit_locked_balance) return true;
-
-        return false;
+        return true;
       }
 
      /**
