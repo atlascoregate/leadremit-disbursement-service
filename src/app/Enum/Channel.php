@@ -9,6 +9,8 @@ class Channel
     const FINCRA = 'fincra';
     const PAYSTACK = 'paystack';
     const CORAL_PAY = 'coral_pay';
+    const PAYOUT_SERVICE = 'payout_service';
+
 
     static $chanels = [
         self::VFD,
@@ -16,5 +18,6 @@ class Channel
         self::FINCRA,
         self::PAYSTACK,
         self::CORAL_PAY,
+        self::PAYOUT_SERVICE,
     ];
 }
