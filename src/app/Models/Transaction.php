@@ -76,6 +76,7 @@ class Transaction extends Model
             'recipient_name' => $recipient->recipient_name ?? null,
             'recipient_bank_code' => $recipient->recipient_bank_code ?? null,
             'recipient_account_number' => $recipient->recipient_account_number ?? null,
+            'processor_reference' => $this->session_id ?? null
         ];
         return $response;
     }
