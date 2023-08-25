@@ -3,7 +3,7 @@
 use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix' => 'v1'], function () {
-    Route::post('/verify-account-direct', 'BanksController@verifyDirect');
+    
     Route::group(['middleware' => 'validate-api-key'], function () {
 
         Route::get('/banks', 'BanksController@banks');
@@ -13,6 +13,11 @@ Route::group(['prefix' => 'v1'], function () {
         Route::post('/queue-disburse', 'DisbursementController@disburseQueue');
         Route::post('/bulk-disburse', 'DisbursementController@disburseBulk');
         Route::post('/push-disburse', 'DisbursementController@disbursePush');
+        Route::post('/verify-account-direct', 'BanksController@verifyDirect');
+
+        ##External API Routes
+        Route::post('/accounts/validate', 'BanksController@verifyDirect');
+        Route::post('/transact', 'DisbursementController@disburseQueue');
         
         Route::group(['prefix' => 'transactions'], function () {
             Route::get('/', 'TransactionController@all');
