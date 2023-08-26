@@ -70,7 +70,7 @@ class FincraTransfer extends Fincra
                 "transaction_type" => "disbursement"
             ]
         ];
-        WalletJob::dispatch($transactionData, $user, LogType::DEBIT);
+        WalletJob::dispatch($transactionData, $user, LogType::DEBIT)->onConnection('disbursement')->onQueue('disbursement');
     }
 
 }

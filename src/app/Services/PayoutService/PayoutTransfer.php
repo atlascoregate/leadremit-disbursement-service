@@ -36,7 +36,7 @@ class PayoutTransfer extends Payout
         
         $this->debit($transaction, $this->user);
 
-        dispatch(new DisbursementJob($transaction));
+        DisbursementJob::dispatch($transaction)->onConnection('disbursement')->onQueue('disbursement');
         return $transaction;
     }
 
@@ -70,7 +70,7 @@ class PayoutTransfer extends Payout
                 "transaction_type" => "disbursement"
             ]
         ];
-        WalletJob::dispatch($transactionData, $user, LogType::DEBIT);
+        WalletJob::dispatch($transactionData, $user, LogType::DEBIT)->onConnection('disbursement')->onQueue('disbursement');
     }
 
 }
