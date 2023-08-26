@@ -53,9 +53,10 @@ class DisbursementController extends Controller
     {
         $data = $request->all();
         $user = $this->getUser();
-        $reference = $data['customer_reference'] ?? Helpers::tnxReference();
-
-        $referenceCheck = Transaction::where(['user_id'=> $user->id, 'reference' => $reference, 'transaction_type' => TransactionTypes::PAYOUT])->first();
+        $reference = Helpers::tnxReference();
+        $trx = $data['customer_reference'] ?? $reference; // to cater for extisting transaction
+        
+        $referenceCheck = Transaction::where(['user_id'=> $user->id, 'customer_reference' => $trx, 'transaction_type' => TransactionTypes::PAYOUT])->first();
 
         if(!empty($referenceCheck)) return $this->errorResponder(null, 400, 'Transaction validation error / Duplicate Reference');
 

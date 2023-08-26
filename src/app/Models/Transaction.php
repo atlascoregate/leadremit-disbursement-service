@@ -22,7 +22,7 @@ class Transaction extends Model
         $log->singlecharge_id = $data['singlecharge_reference'] ?? null;
         $log->reference = $data['reference'] ?? null;
         $log->provider_reference = $data['chanel_reference'] ?? 0;
-        $log->customer_reference = $data['trx'] ?? time().rand(1,100);
+        $log->customer_reference = $data['customer_reference'] ?? time().rand(1,100);
         $log->amount = $data['amount'] ?? 0;
         $log->net_amount = $data['net_amount'] ?? 0;
         $log->charge = $data['charge'] ?? 0;
@@ -76,7 +76,8 @@ class Transaction extends Model
             'recipient_name' => $recipient->recipient_name ?? null,
             'recipient_bank_code' => $recipient->recipient_bank_code ?? null,
             'recipient_account_number' => $recipient->recipient_account_number ?? null,
-            'processor_reference' => $this->session_id ?? null
+            'processor_reference' => $this->session_id ?? null,
+            'merchant_reference' => $this->customer_reference ?? null,
         ];
         return $response;
     }
