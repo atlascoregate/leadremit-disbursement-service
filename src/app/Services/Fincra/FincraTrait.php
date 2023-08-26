@@ -257,7 +257,7 @@ trait FincraTrait
                 "transaction_type" => "disbursement"
             ]
         ];
-        WalletJob::dispatch($transactionData, $user, LogType::REVERSE_DEBIT);
+        WalletJob::dispatch($transactionData, $user, LogType::REVERSE_DEBIT)->onConnection('disbursement')->onQueue('disbursement');
     }
 
     /**
@@ -274,7 +274,7 @@ trait FincraTrait
                 "transaction_type" => "disbursement"
             ]
         ];
-        WalletJob::dispatch($transactionData, $user, LogType::DISBURSEMENT_DEBIT);
+        WalletJob::dispatch($transactionData, $user, LogType::DISBURSEMENT_DEBIT)->onConnection('disbursement')->onQueue('disbursement');
     }
 
 }
