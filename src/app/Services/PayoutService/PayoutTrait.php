@@ -89,13 +89,13 @@ trait PayoutTrait
 
     public function isSuccessfull($response)
     {
-        return isset($response->status) && $response->status == TransactionStatus::SUCCESS ;
+        return isset($response->status) && in_array($response->status , [TransactionStatus::SUCCESS, TransactionStatus::COMPLETED]) ;
     }
 
 
     public function isFailed($response)
     {
-        return isset($response->status) && $response->status != TransactionStatus::SUCCESS ;
+        return isset($response->status) && !in_array($response->status , [TransactionStatus::SUCCESS, TransactionStatus::COMPLETED]) ;
     }
 
     public function isFailedHook($response)

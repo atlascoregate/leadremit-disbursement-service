@@ -8,4 +8,5 @@ enum TransactionStatus : string
     const SUCCESSFUL = 'approved';
     const FAILED = 'rejected';
     const SUCCESS = 'Success';
+    const COMPLETED = 'Successful';
 }

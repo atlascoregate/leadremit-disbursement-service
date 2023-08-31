@@ -7,9 +7,13 @@ use App\Enum\TransactionStatus;
 use App\Enum\WalletActions;
 use App\Services\AccountingService;
 use App\Services\PayoutService\Payout;
+use App\Services\PayoutService\PayoutTrait;
 
 class PayoutTransferProcessor extends Payout
 {
+
+    use PayoutTrait;
+
     public $transaction;
     public function __construct($transaction)
     {
@@ -43,12 +47,18 @@ class PayoutTransferProcessor extends Payout
     public function requery()
     {
         $transaction = $this->transaction;
-        $endpoint = $this->constant('base_url') . '/transfers/verify/'. $transaction->reference;
-        $response = $this->apiGet($endpoint); 
+        $payload = [
+            'reference' => $transaction->provider_reference,
+            'channel' => $transaction->account_reference
+        ];
+        $endpoint = $this->constant('base_url') . '/transfers/verify';
+        $response = $this->apiPost($endpoint, $payload);
+
         if ($this->isFailed($response)) {
             $transaction = $this->updateTransactionStatus($transaction, $response, TransactionStatus::FAILED);
-            $transaction->user->reverseAccount($transaction);
+            $this->reverseDebit($transaction, $transaction->user);
         } else if ($this->isSuccessfull($response)) {
+            $this->completeDebit($transaction, $transaction->user);
             $transaction = $this->updateTransactionStatus($transaction, $response, TransactionStatus::SUCCESSFUL);
         } 
         return $transaction;
