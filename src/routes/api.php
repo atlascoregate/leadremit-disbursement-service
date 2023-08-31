@@ -29,6 +29,6 @@ Route::group(['prefix' => 'v1'], function () {
     });
 
     Route::group(['prefix' => 'notification'], function () {
-        Route::post('/payout/{channel}', 'NotificationController@payout');
+        Route::post('/webhook-receiver', 'NotificationController@webhookReceiver');
     });
 });

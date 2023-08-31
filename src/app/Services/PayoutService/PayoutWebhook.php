@@ -17,7 +17,7 @@ class PayoutWebhook extends Payout
 
     public function run()
     {
-        $transaction = Transaction::where('provider_reference', $this->data['data']['reference'])->first();
+        $transaction = Transaction::where('provider_reference', $this->data['data']['internalReference'])->first();
         if(!$transaction) throw new ApiException('Transaction not found');
         if($transaction->isFinal()) throw new ApiException('Transaction already processed');
         $transaction =  (new PayoutTransferProcessor($transaction))->requery();
