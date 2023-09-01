@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Enum;
+
+class Status
+{
+    const ACTIVE = 'Active';
+    const PROCESSING = "Processing";
+    const PENDING = 'Pending';
+    const SUCCESSFUL = "Successful";
+    const PERSONAL = "Personal";
+    const CORPORATE = "Corporate";
+    const WEMA = "Wema";
+    const VFD = "Vfd";
+    const MAIN = "Main";
+    const SUB = "Sub";
+    const NGN = "NGN";
+    const DORMANT = "Dormant";
+    const INCOMPLETE = "Incomplete";
+
+    const ACTIVE_INT = "1";
+
+    const ONETIME = "Onetime";
+    const PERMANENT = "Permanent";
+
+    public static array $accountType = [
+        self::PERSONAL, self::CORPORATE
+    ];
+
+    public static array $channel = [
+        self::VFD, self::WEMA
+    ];
+
+    public static array $businessType = [
+        self::MAIN, self::SUB
+    ];
+
+    public static array $currencies = [
+        self::NGN
+    ];
+}
