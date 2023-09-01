@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Enum\PaymentType;
+use App\Enum\Status;
+use App\Enum\TransactionTypes;
 use Exception;
 use App\Models\User;
 use App\Models\ApiLog;
@@ -13,10 +16,12 @@ use Illuminate\Foundation\Bus\DispatchesJobs;
 use Illuminate\Routing\Controller as BaseController;
 use Illuminate\Foundation\Validation\ValidatesRequests;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use App\Trait\ProcessorChargeTrait;
+use App\Trait\PlatformChargeTrait;
 
 class Controller extends BaseController
 {
-    use AuthorizesRequests, DispatchesJobs, ValidatesRequests;
+    use AuthorizesRequests, DispatchesJobs, ValidatesRequests, ProcessorChargeTrait, PlatformChargeTrait;
 
     protected function getUser()
     {
@@ -24,12 +29,39 @@ class Controller extends BaseController
         return User::find($user->id);
     }
 
-    protected function getCharge($user)
+    protected function getCharge($user, $amount)
     {
-        $charge = Charge::where('user_id', $user->id)
-            ->where('transaction_type', 'PAYOUT')
-            ->first();
-        return $charge ? $charge->charge : 20;
+        //get cost settings
+        $platformCharge = $this->getPlatformCost(
+            $user,
+            TransactionTypes::DISBURSEMENT,
+            $amount,
+            PaymentType::TRANSFER,
+            Status::WEMA
+        );
+
+        $processorCharge = $this->getProcessorCost(
+            TransactionTypes::DISBURSEMENT,
+            PaymentType::TRANSFER,
+            $amount,
+            Status::WEMA
+        );
+
+        if (!$platformCharge) return false;
+
+        if (!$processorCharge) return false;
+
+        $actualProcessorCharge = $this->getActualProcessorDeductible($platformCharge, $amount);
+        $actualPlatformCharge = $this->getActualPlatformDeductible($platformCharge, $amount);
+        $charges = [
+            'charge' => $actualPlatformCharge,
+            'revenue' => $actualPlatformCharge - $actualProcessorCharge,
+            'channel_charge' => $actualProcessorCharge,
+            'platform_charge_id' => $platformCharge->id,
+            'processor_charge_id' => $processorCharge->id,
+        ];
+        return $charges;
+
     }
 
     protected function logActivity($description, $user_id = null, $request = '')

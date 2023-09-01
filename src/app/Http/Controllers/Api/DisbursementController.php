@@ -11,7 +11,7 @@ use App\Services\SwitchService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Transfer\DisbursmentRequest;
 use App\Http\Requests\Api\Transfer\BulkDisbursmentRequest;
-
+use Illuminate\Support\Facades\Log;
 
 class DisbursementController extends Controller
 {
@@ -62,11 +62,19 @@ class DisbursementController extends Controller
 
         $charge = $this->getCharge($user, $data['amount']);
 
-        $wallet = $user->checkAccount($data['amount'] + $charge);
+        if($charge === false) return $this->errorResponder(null, 400, 'CH001 - Unable to complete payout');
+
+        $wallet = $user->checkAccount($data['amount'] + $charge['charge']);
+
 
         if (!$wallet) return $this->errorResponder(null, 403, 'Insufficient funds to complete payout');
 
-        $transaction =  SwitchService::queueDisbursement($user, $data, $reference, $charge);
+        $data['revenue'] = $charge['revenue'];
+        $data['channel_charge'] = $charge['channel_charge'];
+        $data['platform_charge_id'] = $charge['platform_charge_id'];
+        $data['processor_charge_id'] = $charge['processor_charge_id'];
+
+        $transaction =  SwitchService::queueDisbursement($user, $data, $reference, $charge['charge']);
         $response = $transaction->cleanResponse();
         return $this->successResponder($response);
     }
@@ -78,9 +86,16 @@ class DisbursementController extends Controller
         $reference = Helpers::tnxReference();
         $charge = $this->getCharge($user, $data['amount']);
 
-        $wallet = $user->checkAccount($data['amount'] + $charge);
+        if($charge === false) return $this->errorResponder(null, 400, 'CH001 - Unable to complete payout');
+
+        $wallet = $user->checkAccount($data['amount'] + $charge['charge']);
 
         if (!$wallet) return $this->errorResponder(null, 403, 'Insufficient funds to complete payout');
+
+        $data['revenue'] = $charge['revenue'];
+        $data['channel_charge'] = $charge['channel_charge'];
+        $data['platform_charge_id'] = $charge['platform_charge_id'];
+        $data['processor_charge_id'] = $charge['processor_charge_id'];
 
         $transaction = SwitchService::disburse($user, $data, $reference, $charge);
         $response = $transaction->cleanResponse();
@@ -97,9 +112,16 @@ class DisbursementController extends Controller
             $reference = Helpers::tnxReference();
             $charge = $this->getCharge($user);
 
-            $wallet = $user->checkAccount($data['amount'] + $charge);
+            if($charge === false) return $this->errorResponder(null, 400, 'CH001 - Unable to complete payout');
+
+            $wallet = $user->checkAccount($data['amount'] + $charge['charge']);
 
             if (!$wallet) return $this->errorResponder(null, 403, 'Insufficient funds to complete bulk payout');
+
+            $data['revenue'] = $charge['revenue'];
+            $data['channel_charge'] = $charge['channel_charge'];
+            $data['platform_charge_id'] = $charge['platform_charge_id'];
+            $data['processor_charge_id'] = $charge['processor_charge_id'];
 
             $transaction = SwitchService::queueDisbursement($user, $data, $reference, $charge);
             $unit_response = $transaction->cleanResponse();

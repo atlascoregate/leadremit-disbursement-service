@@ -48,6 +48,12 @@ class Transaction extends Model
         $log->enable_webhook = $data['enable_webhook'] ?? false;
         $log->account_reference = $data['account_reference'] ?? null;
         $log->callback_sent_at = date('Y-m-d H:i:s');
+
+        $log->revenue = $data['revenue'] ?? null;
+        $log->channel_charge = $data['channel_charge'] ?? null;
+        $log->platform_charge_id = $data['platform_charge_id'] ?? null;
+        $log->processor_charge_id = $data['processor_charge_id'] ?? null;
+
         $log->save();
         return $log;
     }

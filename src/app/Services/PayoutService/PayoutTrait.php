@@ -184,10 +184,13 @@ trait PayoutTrait
             'customer_reference' => $data['customer_reference'] ?? null,
             'enable_webhook' => $user->enable_webhook,
             'chanel' => Channel::PAYOUT_SERVICE,
+            'revenue' => $data['revenue'] ?? null,
+            'channel_charge' => $data['channel_charge'] ?? null,
+            'platform_charge_id' => $data['platform_charge_id'] ?? null,
+            'processor_charge_id' => $data['processor_charge_id'] ?? null
         ];
         return Transaction::logTransaction($txn_data);
     }
-
 
     public function updateTransaction($transaction, $response = null, $status = TransactionStatus::SUCCESSFUL, $recipient = null)
     {
