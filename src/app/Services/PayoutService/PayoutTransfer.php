@@ -4,7 +4,6 @@ namespace App\Services\PayoutService;
 
 use App\Enum\Channel;
 use App\Enum\LogType;
-use App\Trait\TransferTrait;
 use App\Jobs\DisbursementJob;
 use App\Jobs\WalletJob;
 use App\Models\User;
@@ -12,7 +11,6 @@ use App\Services\PayoutService\Payout;
 
 class PayoutTransfer extends Payout
 {
-    use TransferTrait;
     public $user;
     public $data;
     public $reference;
