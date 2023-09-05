@@ -2,9 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enum\PaymentType;
-use App\Enum\Status;
-use App\Enum\TransactionTypes;
 use Exception;
 use App\Models\User;
 use App\Models\ApiLog;
@@ -29,40 +26,7 @@ class Controller extends BaseController
         return User::find($user->id);
     }
 
-    protected function getCharge($user, $amount)
-    {
-        //get cost settings
-        $platformCharge = $this->getPlatformCost(
-            $user,
-            TransactionTypes::DISBURSEMENT,
-            $amount,
-            PaymentType::TRANSFER,
-            Status::WEMA
-        );
 
-        $processorCharge = $this->getProcessorCost(
-            TransactionTypes::DISBURSEMENT,
-            PaymentType::TRANSFER,
-            $amount,
-            Status::WEMA
-        );
-
-        if (!$platformCharge) return false;
-
-        if (!$processorCharge) return false;
-
-        $actualProcessorCharge = $this->getActualProcessorDeductible($platformCharge, $amount);
-        $actualPlatformCharge = $this->getActualPlatformDeductible($platformCharge, $amount);
-        $charges = [
-            'charge' => $actualPlatformCharge,
-            'revenue' => $actualPlatformCharge - $actualProcessorCharge,
-            'channel_charge' => $actualProcessorCharge,
-            'platform_charge_id' => $platformCharge->id,
-            'processor_charge_id' => $processorCharge->id,
-        ];
-        return $charges;
-
-    }
 
     protected function logActivity($description, $user_id = null, $request = '')
     {

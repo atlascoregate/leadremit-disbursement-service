@@ -12,10 +12,16 @@ use App\Enum\TransactionStatus;
 use App\Exceptions\ApiException;
 use App\Jobs\WalletJob;
 use App\Models\User;
-use Illuminate\Support\Facades\Log;
+use App\Enum\PaymentType;
+use App\Enum\Status;
+use App\Enum\TransactionTypes;
+use App\Trait\PlatformChargeTrait;
+use App\Trait\ProcessorChargeTrait;
+use Exception;
 
 trait PayoutTrait
 {
+    use PlatformChargeTrait, ProcessorChargeTrait;
 
     public function constant($key)
     {
@@ -72,8 +78,8 @@ trait PayoutTrait
     protected function headers()
     {
         return [
-            'ClientKey' => base64_encode($this->constant('api_key').';'.$this->constant('api_secret')),
-            'Content-Type'=>'application/json'
+            'ClientKey' => base64_encode($this->constant('api_key') . ';' . $this->constant('api_secret')),
+            'Content-Type' => 'application/json'
         ];
     }
     protected function log($endpoint, $response, $reference = null, $request = null)
@@ -89,13 +95,13 @@ trait PayoutTrait
 
     public function isSuccessfull($response)
     {
-        return isset($response->status) && in_array($response->status , [TransactionStatus::SUCCESS, TransactionStatus::COMPLETED]) ;
+        return isset($response->status) && in_array(strtolower($response->status), [strtolower(TransactionStatus::SUCCESS), strtolower(TransactionStatus::COMPLETED)]);
     }
 
 
     public function isFailed($response)
     {
-        return isset($response->status) && !in_array($response->status , [TransactionStatus::SUCCESS, TransactionStatus::COMPLETED]) ;
+        return isset($response->status) && !in_array(strtolower($response->status), [strtolower(TransactionStatus::SUCCESS), strtolower(TransactionStatus::COMPLETED)]);
     }
 
     public function isFailedHook($response)
@@ -110,13 +116,6 @@ trait PayoutTrait
     }
 
 
-    protected function getCharge($user, $amount)
-    {
-        $charge = Charge::where('user_id', $user->id)
-            ->where('transaction_type', 'PAYOUT')
-            ->first();
-        return $charge ? $charge->charge : 20;
-    }
 
     public function checkTransaction($reference)
     {
@@ -155,7 +154,6 @@ trait PayoutTrait
             $transaction = $this->updateTransaction($transaction, $response, TransactionStatus::FAILED, $recipient);
             //reverse transaction if failed
             $this->reverseDebit($transaction, $user);
-
         } else if ($this->isSuccessfull($response)) {
             //complete debit leg
             $this->completeDebit($transaction, $user);
@@ -176,7 +174,7 @@ trait PayoutTrait
             'net_amount' => $data['amount'] + $charge,
             'charge' => $charge,
             'status' => TransactionStatus::PENDING,
-            'recipient_name' => (!empty($data['recipient_name']))? $data['recipient_name'] : $recipient?->name,
+            'recipient_name' => (!empty($data['recipient_name'])) ? $data['recipient_name'] : $recipient?->name,
             'recipient_bank_code' => $data['bank_code'],
             'recipient_account_number' => $data['account_number'],
             'recipient_bank_name' => $data['recipient_bank_name'] ?? null,
@@ -206,7 +204,9 @@ trait PayoutTrait
 
     public function updateRecipient($transaction, $recipient)
     {
-        $transaction->recipient_name = $recipient->account_name;
+        $transactionRecipient = json_decode($transaction->recipient);
+        $transactionRecipient->recipient_name = $recipient->account_name;
+        $transaction->recipient = json_encode($transactionRecipient);
         $transaction->save();
         return $transaction;
     }
@@ -231,7 +231,7 @@ trait PayoutTrait
             "amount" => $transaction->net_amount,
             "walletLogData" => [
                 "transaction_id" => $transaction->id,
-                "description" => "Reversal for - Disbursement with reference no : ". $transaction->reference,
+                "description" => "Reversal for - Disbursement with reference no : " . $transaction->reference,
                 "chanel" => Channel::PAYOUT_SERVICE,
                 "transaction_type" => "disbursement"
             ]
@@ -248,7 +248,7 @@ trait PayoutTrait
             "amount" => $transaction->net_amount,
             "walletLogData" => [
                 "transaction_id" => $transaction->id,
-                "description" => "Disbursement for transaction with reference no : ". $transaction->reference,
+                "description" => "Disbursement for transaction with reference no : " . $transaction->reference,
                 "chanel" => Channel::PAYOUT_SERVICE,
                 "transaction_type" => "disbursement"
             ]
@@ -256,4 +256,93 @@ trait PayoutTrait
         WalletJob::dispatch($transactionData, $user, LogType::DISBURSEMENT_DEBIT)->onConnection('disbursement')->onQueue('disbursement');;
     }
 
+
+    public function invalidRecipientHandler($transaction)
+    {
+        $user = User::find($transaction->user_id);
+        $transaction->status = TransactionStatus::FAILED;
+        $transaction->narration = 'Account Not Found';
+        $transaction->save();
+        $this->reverseDebit($transaction, $user);
+        throw new ApiException($transaction->narration);
+        return $transaction;
+    }
+
+
+    private function handleNoAvailableProcessorResponse()
+    {
+        throw new Exception('No available processor found for the provided bank code.');
+    }
+
+    private function mapToSupportedProcessor(string $processor): bool|string
+    {
+        try {
+            $result = match ($processor) {
+                "Gtbank"     => Status::GTB,
+                "Vfd"     => Status::VFD,
+                "Wema"     => Status::WEMA,
+                default => $this->handleNoAvailableProcessorResponse(),
+            };
+            return $result;
+        } catch (Exception $e) {
+            return 'Exception: ' . $e->getMessage();
+        }
+    }
+
+
+    /**
+     * Get Active Provider
+     */
+
+    private function getActiveProvider($amount, $bankCode)
+    {
+        $payload = [
+            'amount' => $amount,
+            'bankCode' => $bankCode
+        ];
+        $endpoint =  $this->constant('base_url') . '/transfers/channel';
+        $response = $this->apiPost($endpoint, $payload);
+
+        if ($this->isFailed($response)) return $this->handleNoAvailableProcessorResponse();
+
+        return $this->mapToSupportedProcessor($response->data->channel);
+    }
+
+    /**
+     * Get Charge based on active processor
+     */
+    public function getCharge($user, $amount, $bankCode)
+    {
+        $activeProvider = $this->getActiveProvider($amount, $bankCode);
+        //get cost settings
+        $platformCharge = $this->getPlatformCost(
+            $user,
+            TransactionTypes::DISBURSEMENT,
+            $amount,
+            PaymentType::TRANSFER,
+            $activeProvider
+        );
+
+        $processorCharge = $this->getProcessorCost(
+            TransactionTypes::DISBURSEMENT,
+            PaymentType::TRANSFER,
+            $amount,
+            $activeProvider
+        );
+
+        if (!$platformCharge) return false;
+
+        if (!$processorCharge) return false;
+
+        $actualProcessorCharge = $this->getActualProcessorDeductible($platformCharge, $amount);
+        $actualPlatformCharge = $this->getActualPlatformDeductible($platformCharge, $amount);
+        $charges = [
+            'charge' => $actualPlatformCharge,
+            'revenue' => $actualPlatformCharge - $actualProcessorCharge,
+            'channel_charge' => $actualProcessorCharge,
+            'platform_charge_id' => $platformCharge->id,
+            'processor_charge_id' => $processorCharge->id,
+        ];
+        return $charges;
+    }
 }

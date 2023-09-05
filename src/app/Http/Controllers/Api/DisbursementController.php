@@ -12,9 +12,12 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Transfer\DisbursmentRequest;
 use App\Http\Requests\Api\Transfer\BulkDisbursmentRequest;
 use Illuminate\Support\Facades\Log;
+use App\Services\PayoutService\PayoutTrait;
 
 class DisbursementController extends Controller
 {
+    use PayoutTrait;
+
     public function requery($reference)
     {
         $user = $this->getUser();
@@ -49,18 +52,21 @@ class DisbursementController extends Controller
     }
 
 
+    /**
+     * Queue Disbursement
+     */
     public function disburseQueue(DisbursmentRequest $request)
     {
         $data = $request->all();
         $user = $this->getUser();
         $reference = Helpers::tnxReference();
-        $trx = $data['customer_reference'] ?? $reference; // to cater for extisting transaction
+        $trx = $data['customer_reference'] ?? $reference; // to cater for existing transaction
         
         $referenceCheck = Transaction::where(['user_id'=> $user->id, 'customer_reference' => $trx, 'transaction_type' => TransactionTypes::PAYOUT])->first();
 
         if(!empty($referenceCheck)) return $this->errorResponder(null, 400, 'Transaction validation error / Duplicate Reference');
 
-        $charge = $this->getCharge($user, $data['amount']);
+        $charge = $this->getCharge($user, $data['amount'], $data['bank_code']);
 
         if($charge === false) return $this->errorResponder(null, 400, 'CH001 - Unable to complete payout');
 
@@ -84,7 +90,7 @@ class DisbursementController extends Controller
         $data = $request->all();
         $user = $this->getUser();
         $reference = Helpers::tnxReference();
-        $charge = $this->getCharge($user, $data['amount']);
+        $charge = $this->getCharge($user, $data['amount'], $data['bank_code']);
 
         if($charge === false) return $this->errorResponder(null, 400, 'CH001 - Unable to complete payout');
 
@@ -110,7 +116,7 @@ class DisbursementController extends Controller
 
         foreach ($disbursments as $data) {
             $reference = Helpers::tnxReference();
-            $charge = $this->getCharge($user);
+            $charge =$this->getCharge($user, $data['amount'], $data['bank_code']);
 
             if($charge === false) return $this->errorResponder(null, 400, 'CH001 - Unable to complete payout');
 

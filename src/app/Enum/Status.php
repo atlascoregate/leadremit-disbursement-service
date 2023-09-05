@@ -12,6 +12,7 @@ class Status
     const CORPORATE = "Corporate";
     const WEMA = "Wema";
     const VFD = "Vfd";
+    const GTB = "Gtb";
     const MAIN = "Main";
     const SUB = "Sub";
     const NGN = "NGN";
