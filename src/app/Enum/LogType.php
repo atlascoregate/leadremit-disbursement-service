@@ -11,6 +11,6 @@ enum LogType : string
     const WALLET_TRANSFER_REVERSE = 'reverseWalletTransfer';
     const DISBURSEMENT_DEBIT = 'disbursementDebit';
     const REVERSE_DEBIT = 'reverseDebit';
-    const ACTIVE = 1;
+    const ACTIVE = 'Active';
 
 }
