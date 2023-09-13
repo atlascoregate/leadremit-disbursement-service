@@ -70,17 +70,7 @@ class SwitchService
 
     public  static function queueDisbursement($user, $data, $reference, $charge)
     {
-        $service = (new self)->getService(Services::PAYOUT);
-        switch ($service) {
-            case (Channel::VFD);
-                return (new VFDTransfer($user, $data, $reference, $charge))->queue();
-            case (Channel::FINCRA);
-                return (new FincraTransfer($user, $data, $reference, $charge))->queue();
-            case (Channel::PAYOUT_SERVICE);
-                return (new PayoutTransfer($user, $data, $reference, $charge))->queue();
-            default;
-                return (new PayoutTransfer($user, $data, $reference, $charge))->queue();
-        }
+        return (new PayoutTransfer($user, $data, $reference, $charge))->queue();
     }
 
     public  static function disburse($user, $data, $reference, $charge)

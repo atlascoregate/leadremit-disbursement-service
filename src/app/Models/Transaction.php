@@ -35,8 +35,8 @@ class Transaction extends Model
             'recipient_account_number' => $data['recipient_account_number'] ?? null
         ]);
         $log->channel = $data['chanel'] ?? null;
-        $log->payment_type = TransactionTypes::PAYOUT;
-        $log->transaction_type = TransactionTypes::PAYOUT;
+        $log->payment_type = TransactionTypes::TRANSFER;
+        $log->transaction_type = TransactionTypes::DISBURSEMENT;
         $log->provider_status = $data['narration'] ?? TransactionStatus::PENDING;
         $log->meta = json_encode([
             'type_reference' => $data['type_reference'] ?? null,
