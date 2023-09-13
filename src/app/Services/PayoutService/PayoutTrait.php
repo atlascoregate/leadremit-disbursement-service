@@ -181,7 +181,7 @@ trait PayoutTrait
             'narration' => $data['narration'] ?? null,
             'customer_reference' => $data['customer_reference'] ?? null,
             'enable_webhook' => $user->enable_webhook,
-            'chanel' => Channel::PAYOUT_SERVICE,
+            'chanel' => $data['channel'],
             'revenue' => $data['revenue'] ?? null,
             'channel_charge' => $data['channel_charge'] ?? null,
             'platform_charge_id' => $data['platform_charge_id'] ?? null,
@@ -232,8 +232,8 @@ trait PayoutTrait
             "walletLogData" => [
                 "transaction_id" => $transaction->id,
                 "description" => "Reversal for - Disbursement with reference no : " . $transaction->reference,
-                "chanel" => Channel::PAYOUT_SERVICE,
-                "transaction_type" => "disbursement"
+                "chanel" => $transaction->channel,
+                "transaction_type" => TransactionTypes::DISBURSEMENT
             ]
         ];
         WalletJob::dispatch($transactionData, $user, LogType::REVERSE_DEBIT)->onConnection('disbursement')->onQueue('disbursement');;
@@ -249,8 +249,8 @@ trait PayoutTrait
             "walletLogData" => [
                 "transaction_id" => $transaction->id,
                 "description" => "Disbursement for transaction with reference no : " . $transaction->reference,
-                "chanel" => Channel::PAYOUT_SERVICE,
-                "transaction_type" => "disbursement"
+                "chanel" => $transaction->channel,
+                "transaction_type" => TransactionTypes::DISBURSEMENT
             ]
         ];
         WalletJob::dispatch($transactionData, $user, LogType::DISBURSEMENT_DEBIT)->onConnection('disbursement')->onQueue('disbursement');;
@@ -342,6 +342,7 @@ trait PayoutTrait
             'channel_charge' => $actualProcessorCharge,
             'platform_charge_id' => $platformCharge->id,
             'processor_charge_id' => $processorCharge->id,
+            'channel' => $activeProvider,
         ];
         return $charges;
     }

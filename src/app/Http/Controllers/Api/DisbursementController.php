@@ -41,7 +41,7 @@ class DisbursementController extends Controller
     public function disbursePush(Request $request)
     {
         $response = [];
-        $transactions = Transaction::where(['status'=> TransactionStatus::PENDING, 'transaction_type' => TransactionTypes::PAYOUT])
+        $transactions = Transaction::where(['status'=> TransactionStatus::PENDING, 'transaction_type' => TransactionTypes::TRANSFER])
             ->get();
         foreach ($transactions as $transaction) {
             $transaction = SwitchService::processQueueDisbursement($transaction);
@@ -62,7 +62,7 @@ class DisbursementController extends Controller
         $reference = Helpers::tnxReference();
         $trx = $data['customer_reference'] ?? $reference; // to cater for existing transaction
         
-        $referenceCheck = Transaction::where(['user_id'=> $user->id, 'customer_reference' => $trx, 'transaction_type' => TransactionTypes::PAYOUT])->first();
+        $referenceCheck = Transaction::where(['user_id'=> $user->id, 'customer_reference' => $trx, 'transaction_type' => TransactionTypes::TRANSFER])->first();
 
         if(!empty($referenceCheck)) return $this->errorResponder(null, 400, 'Transaction validation error / Duplicate Reference');
 
@@ -79,6 +79,7 @@ class DisbursementController extends Controller
         $data['channel_charge'] = $charge['channel_charge'];
         $data['platform_charge_id'] = $charge['platform_charge_id'];
         $data['processor_charge_id'] = $charge['processor_charge_id'];
+        $data['channel'] = $charge['channel'];
 
         $transaction =  SwitchService::queueDisbursement($user, $data, $reference, $charge['charge']);
         $response = $transaction->cleanResponse();
@@ -102,8 +103,9 @@ class DisbursementController extends Controller
         $data['channel_charge'] = $charge['channel_charge'];
         $data['platform_charge_id'] = $charge['platform_charge_id'];
         $data['processor_charge_id'] = $charge['processor_charge_id'];
+        $data['channel'] = $charge['channel'];
 
-        $transaction = SwitchService::disburse($user, $data, $reference, $charge);
+        $transaction = SwitchService::disburse($user, $data, $reference, $charge['charge']);
         $response = $transaction->cleanResponse();
         return $this->successResponder($response);
     }
@@ -128,8 +130,9 @@ class DisbursementController extends Controller
             $data['channel_charge'] = $charge['channel_charge'];
             $data['platform_charge_id'] = $charge['platform_charge_id'];
             $data['processor_charge_id'] = $charge['processor_charge_id'];
+            $data['channel'] = $charge['channel'];
 
-            $transaction = SwitchService::queueDisbursement($user, $data, $reference, $charge);
+            $transaction = SwitchService::queueDisbursement($user, $data, $reference, $charge['charge']);
             $unit_response = $transaction->cleanResponse();
             array_push($response, $unit_response);
         }
