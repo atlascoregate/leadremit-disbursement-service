@@ -29,10 +29,6 @@ class DisbursementController extends Controller
 
         if (!$transaction) return $this->errorResponder(['status' => TransactionStatus::FAILED, 'message' => 'Transaction not found'], 404, 'Transaction not found');
 
-        if(!$this->isInFinalState($transaction)){
-            $transaction = SwitchService::requery($transaction);
-        }
-
         $transaction = $transaction->cleanResponse();
         return $this->successResponder($transaction);
     }
