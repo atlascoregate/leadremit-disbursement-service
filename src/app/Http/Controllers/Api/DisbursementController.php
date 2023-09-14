@@ -21,9 +21,13 @@ class DisbursementController extends Controller
     public function requery($reference)
     {
         $user = $this->getUser();
-        $transaction = Transaction::where(['user_id'=> $user->id, 'reference' => $reference ])->first();
+        $transaction = Transaction::where(function ($query) use ($user, $reference) {
+            $query->where('user_id', $user->id)
+                  ->where('reference', $reference)
+                  ->orWhere('customer_reference', $reference);
+        })->first();
 
-        if (!$transaction) return $this->errorResponder(null, 404, 'Transaction not found');
+        if (!$transaction) return $this->errorResponder(['status' => TransactionStatus::FAILED, 'message' => 'Transaction not found'], 404, 'Transaction not found');
 
         if(!$this->isInFinalState($transaction)){
             $transaction = SwitchService::requery($transaction);
