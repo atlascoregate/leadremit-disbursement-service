@@ -23,7 +23,7 @@ class PayoutTransferProcessor extends Payout
     public function processQueue()
     {
         $transaction = $this->transaction;
-        if ($transaction->status == 'approved') return $transaction;
+        if ($transaction->status == TransactionStatus::SUCCESSFUL) return $transaction;
 
         //Audit check before sending to processor
         $auditCheck = AccountingService::auditCheck($transaction->id, [WalletActions::DEBIT_AVAILABLE_BALANCE, WalletActions::CREDIT_LOCKED_BALANCE]);
