@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Api\Transfer;
 
 use App\Http\Requests\Api\ApiRequest;
+use Illuminate\Validation\Rule;
 
 
 class BulkDisbursmentRequest extends ApiRequest
@@ -17,7 +18,10 @@ class BulkDisbursmentRequest extends ApiRequest
             'data.*.amount' => 'required',
             'data.*.account_number' => 'required',
             'data.*.narration' => 'sometimes',
-            'data.*.customer_reference' => 'sometimes',
+            'data.*.customer_reference' => [
+                'required',
+                Rule::unique('transactions', 'customer_reference')
+            ],
         ];
     }
 }
