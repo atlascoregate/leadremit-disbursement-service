@@ -4,6 +4,7 @@ namespace App\Services\PayoutService;
 
 use App\Enum\Channel;
 use App\Enum\LogType;
+use App\Enum\TransactionTypes;
 use App\Jobs\DisbursementJob;
 use App\Jobs\WalletJob;
 use App\Models\User;
@@ -22,7 +23,7 @@ class PayoutTransfer extends Payout
         $this->reference = $reference;
         $this->charge = $charge;
     }
-    
+
     public function queue()
     {
         $transaction = $this->logTransaction(
@@ -31,7 +32,7 @@ class PayoutTransfer extends Payout
             $this->charge,
             $this->data
         );
-        
+
         $this->debit($transaction, $this->user);
 
         DisbursementJob::dispatch($transaction)->onConnection('disbursement')->onQueue('disbursement');
@@ -64,8 +65,8 @@ class PayoutTransfer extends Payout
             "walletLogData" => [
                 "transaction_id" => $transaction->id,
                 "description" => "Disbursement for transaction with reference no : ". $transaction->reference,
-                "chanel" => Channel::PAYOUT_SERVICE,
-                "transaction_type" => "disbursement"
+                "chanel" => $transaction->channel,
+                "transaction_type" => TransactionTypes::DISBURSEMENT
             ]
         ];
         WalletJob::dispatch($transactionData, $user, LogType::DEBIT)->onConnection('disbursement')->onQueue('disbursement');

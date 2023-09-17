@@ -334,7 +334,7 @@ trait PayoutTrait
 
         if (!$processorCharge) return false;
 
-        $actualProcessorCharge = $this->getActualProcessorDeductible($platformCharge, $amount);
+        $actualProcessorCharge = $this->getActualProcessorDeductible($processorCharge, $amount);
         $actualPlatformCharge = $this->getActualPlatformDeductible($platformCharge, $amount);
         $charges = [
             'charge' => $actualPlatformCharge,
