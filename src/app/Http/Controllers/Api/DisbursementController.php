@@ -69,7 +69,7 @@ class DisbursementController extends Controller
     public function requeryDisbursementService(RequeryDisbursementServiceRequest $request): JsonResponse
     {
         $transactions = Transaction::where("transaction_type", TransactionTypes::DISBURSEMENT)
-                                    ->where("service_type", TransactionTypes::TRANSFER)
+                                    ->where("payment_type", TransactionTypes::TRANSFER)
                                     ->whereDate("created_at", $request->date)
                                     ->where("channel", $request->channel)
                                     ->take(100)
