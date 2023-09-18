@@ -2,16 +2,15 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Utilities\Helpers;
+use App\Http\Requests\Api\RequeryDisbursementServiceRequest;
+use App\Jobs\RequeryDisbursementServiceJob;
 use App\Models\Transaction;
-use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use App\Enum\TransactionStatus;
 use App\Enum\TransactionTypes;
 use App\Services\SwitchService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Transfer\DisbursmentRequest;
-use App\Http\Requests\Api\Transfer\BulkDisbursmentRequest;
-use Illuminate\Support\Facades\Log;
 use App\Services\PayoutService\PayoutTrait;
 
 class DisbursementController extends Controller
@@ -61,5 +60,22 @@ class DisbursementController extends Controller
         $transaction =  SwitchService::queueDisbursement($user, $data, $reference, $charge['charge']);
         $response = $transaction->cleanResponse();
         return $this->successResponder($response);
+    }
+
+    /**
+     * @param RequeryDisbursementServiceRequest $request
+     * @return JsonResponse
+     */
+    public function requeryDisbursementService(RequeryDisbursementServiceRequest $request): JsonResponse
+    {
+        $transactions = Transaction::where("transaction_type", TransactionTypes::DISBURSEMENT)
+                                    ->where("service_type", TransactionTypes::TRANSFER)
+                                    ->whereDate("created_at", $request->date)
+                                    ->where("channel", $request->channel)
+                                    ->take(100)
+                                    ->get();
+
+        RequeryDisbursementServiceJob::dispatch($transactions)->onConnection('disbursement')->onQueue('disbursement');
+        return $this->successResponder(["message" => "Re-query queued"]);
     }
 }

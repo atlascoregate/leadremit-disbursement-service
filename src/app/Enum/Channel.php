@@ -11,6 +11,10 @@ class Channel
     const CORAL_PAY = 'coral_pay';
     const PAYOUT_SERVICE = 'payout_service';
 
+    public static array $disbursementServiceChannels = [
+        "Vfd", "Gtbank"
+    ];
+
 
     static $chanels = [
         self::VFD,
