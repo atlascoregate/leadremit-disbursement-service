@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enum\Status;
 use App\Http\Requests\Api\RequeryDisbursementServiceRequest;
 use App\Jobs\RequeryDisbursementServiceJob;
 use App\Models\Transaction;
@@ -73,6 +74,7 @@ class DisbursementController extends Controller
                                     ->where("payment_type", TransactionTypes::TRANSFER)
                                     ->whereDate("created_at", $request->date)
                                     ->where("channel", $request->channel)
+                                    ->where("status", Status::PENDING)
                                     ->take(100)
                                     ->get();
 
