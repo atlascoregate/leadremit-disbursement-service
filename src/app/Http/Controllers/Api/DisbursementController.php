@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Requests\Api\RequeryDisbursementServiceRequest;
 use App\Jobs\RequeryDisbursementServiceJob;
 use App\Models\Transaction;
+use App\Utilities\Helpers;
 use Illuminate\Http\JsonResponse;
 use App\Enum\TransactionStatus;
 use App\Enum\TransactionTypes;
@@ -40,7 +41,7 @@ class DisbursementController extends Controller
     {
         $data = $request->all();
         $user = $this->getUser();
-        $reference = $data['customer_reference'];
+        $reference = Helpers::tnxReference();;
 
         $charge = $this->getCharge($user, $data['amount'], $data['bank_code']);
 
@@ -75,7 +76,23 @@ class DisbursementController extends Controller
                                     ->take(100)
                                     ->get();
 
-        RequeryDisbursementServiceJob::dispatch($transactions)->onConnection('disbursement')->onQueue('disbursement');
-        return $this->successResponder(["message" => "Re-query queued"]);
+        $count = 0;
+        foreach ($transactions as $transaction) {
+            if(!$this->isInFinalState($transaction)){
+                SwitchService::requery($transaction);
+                $count++;
+            }
+        }
+
+        return $this->successResponder(["message" => "{$count} transactions requeries"]);
+    }
+
+    /**
+     * @param $transaction
+     * @return bool
+     */
+    private function isInFinalState($transaction): bool
+    {
+        return in_array($transaction->status, [TransactionStatus::FAILED, TransactionStatus::SUCCESSFUL]);
     }
 }

@@ -111,7 +111,7 @@ class Helpers
         foreach ($keys as $key) {
             $random_chars .= $characters[$key];
         }
-        return $random_chars;
+        return $random_chars.time();
     }
 
     public function randomString($length = 6): string
