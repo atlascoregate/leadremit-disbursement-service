@@ -27,13 +27,9 @@ class SwitchService
     /**
      * @throws ApiException
      */
-    public  static function handleWebhook($service, $data)
+    public  static function handleWebhook( $data)
     {
-        return match ($service) {
-            Channel::FINCRA => (new FincraWebhook($data))->run(),
-            Channel::PAYOUT_SERVICE => (new PayoutWebhook($data))->run(),
-            default => throw new ApiException('Invalid Channel or channel not structured to handle this request'),
-        };
+        return (new PayoutWebhook($data))->run();
     }
 
     /**

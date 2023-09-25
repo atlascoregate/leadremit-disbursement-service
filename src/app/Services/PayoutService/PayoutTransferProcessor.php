@@ -54,8 +54,8 @@ class PayoutTransferProcessor extends Payout
     {
         $transaction = $this->transaction;
         $payload = [
-            'reference' => $transaction->provider_reference,
-            'channel' => $transaction->account_reference
+            'reference' => $transaction->reference,
+            'channel' => $transaction->channel
         ];
         $endpoint = $this->constant('base_url') . '/transfers/verify';
         $response = $this->apiPost($endpoint, $payload);
