@@ -13,7 +13,9 @@ use App\Enum\TransactionTypes;
 use App\Services\SwitchService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Transfer\DisbursmentRequest;
+use App\Models\User;
 use App\Services\PayoutService\PayoutTrait;
+use Illuminate\Http\Request;
 
 class DisbursementController extends Controller
 {
@@ -96,5 +98,11 @@ class DisbursementController extends Controller
     private function isInFinalState($transaction): bool
     {
         return in_array($transaction->status, [TransactionStatus::FAILED, TransactionStatus::SUCCESSFUL]);
+    }
+
+    public function getTransactionCharge($user, $amount, $bankCode) {
+        $user = User::find($user);
+        $charges = $this->getCharge($user, $amount, $bankCode);
+        return $this->successResponder(["charges" => $charges]);
     }
 }
