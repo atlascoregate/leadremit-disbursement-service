@@ -225,35 +225,19 @@ trait PayoutTrait
     /**
      * reverse transaction
      */
-    public function reverseDebit(object $transaction, User $user)
+    public function reverseDebit(Transaction $transaction, User $user): void
     {
-        $transactionData = [
-            "amount" => $transaction->net_amount,
-            "walletLogData" => [
-                "transaction_id" => $transaction->id,
-                "description" => "Reversal for - Disbursement with reference no : " . $transaction->reference,
-                "chanel" => $transaction->channel,
-                "transaction_type" => TransactionTypes::DISBURSEMENT
-            ]
-        ];
-        WalletJob::dispatch($transactionData, $user, LogType::REVERSE_DEBIT)->onConnection('disbursement')->onQueue('disbursement');;
+        WalletJob::dispatch($transaction, $user, LogType::REVERSE_DEBIT)->onConnection('disbursement')->onQueue('disbursement');;
     }
 
     /**
-     * Complete debit legs
+     * @param Transaction $transaction
+     * @param User $user
+     * @return void
      */
-    public function completeDebit(object $transaction, User $user)
+    public function completeDebit(Transaction $transaction, User $user): void
     {
-        $transactionData = [
-            "amount" => $transaction->net_amount,
-            "walletLogData" => [
-                "transaction_id" => $transaction->id,
-                "description" => "Disbursement for transaction with reference no : " . $transaction->reference,
-                "chanel" => $transaction->channel,
-                "transaction_type" => TransactionTypes::DISBURSEMENT
-            ]
-        ];
-        WalletJob::dispatch($transactionData, $user, LogType::DISBURSEMENT_DEBIT)->onConnection('disbursement')->onQueue('disbursement');;
+        WalletJob::dispatch($transaction, $user, LogType::DISBURSEMENT_DEBIT)->onConnection('disbursement')->onQueue('disbursement');;
     }
 
 

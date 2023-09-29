@@ -5,17 +5,19 @@ namespace App\Services\PayoutService;
 
 use App\Enum\TransactionStatus;
 use App\Enum\WalletActions;
+use App\Exceptions\ApiException;
+use App\Models\Transaction;
 use App\Services\AccountingService;
 use App\Services\PayoutService\Payout;
 use App\Services\PayoutService\PayoutTrait;
 
 class PayoutTransferProcessor extends Payout
 {
-
     use PayoutTrait;
 
-    public $transaction;
-    public function __construct($transaction)
+    public Transaction $transaction;
+
+    public function __construct(Transaction $transaction)
     {
         $this->transaction = $transaction;
     }
@@ -29,7 +31,7 @@ class PayoutTransferProcessor extends Payout
         $auditCheck = AccountingService::auditCheck($transaction->id, [WalletActions::DEBIT_AVAILABLE_BALANCE, WalletActions::CREDIT_LOCKED_BALANCE]);
         if(!$auditCheck) return false;
 
-        
+
         $recipientData = json_decode($transaction->recipient);
         $data = [
             'account_number' => $recipientData->recipient_account_number,
@@ -44,12 +46,16 @@ class PayoutTransferProcessor extends Payout
         );
     }
 
-    public function requery()
+    /**
+     * @return Transaction|mixed
+     * @throws ApiException
+     */
+    public function requery(): mixed
     {
         $transaction = $this->transaction;
         $payload = [
-            'reference' => $transaction->provider_reference,
-            'channel' => $transaction->account_reference
+            'reference' => $transaction->reference,
+            'channel' => $transaction->channel
         ];
         $endpoint = $this->constant('base_url') . '/transfers/verify';
         $response = $this->apiPost($endpoint, $payload);
@@ -60,7 +66,7 @@ class PayoutTransferProcessor extends Payout
         } else if ($this->isSuccessfull($response)) {
             $this->completeDebit($transaction, $transaction->user);
             $transaction = $this->updateTransactionStatus($transaction, $response, TransactionStatus::SUCCESSFUL);
-        } 
+        }
         return $transaction;
     }
 }

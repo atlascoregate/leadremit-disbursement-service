@@ -7,6 +7,7 @@ use App\Enum\LogType;
 use App\Enum\TransactionTypes;
 use App\Jobs\DisbursementJob;
 use App\Jobs\WalletJob;
+use App\Models\Transaction;
 use App\Models\User;
 use App\Services\PayoutService\Payout;
 
@@ -58,18 +59,8 @@ class PayoutTransfer extends Payout
         );
     }
 
-    private function debit(object $transaction, User $user)
+    private function debit(Transaction $transaction, User $user): void
     {
-        $transactionData = [
-            "amount" => $transaction->net_amount,
-            "walletLogData" => [
-                "transaction_id" => $transaction->id,
-                "description" => "Disbursement for transaction with reference no : ". $transaction->reference,
-                "chanel" => $transaction->channel,
-                "transaction_type" => TransactionTypes::DISBURSEMENT
-            ]
-        ];
-        WalletJob::dispatch($transactionData, $user, LogType::DEBIT)->onConnection('disbursement')->onQueue('disbursement');
+        WalletJob::dispatch($transaction, $user, LogType::DEBIT)->onConnection('disbursement')->onQueue('disbursement');
     }
-
 }

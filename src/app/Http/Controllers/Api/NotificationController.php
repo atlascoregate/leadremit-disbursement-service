@@ -20,9 +20,7 @@ class NotificationController extends Controller
     public function webhookReceiver(Request $request) 
     {
         $data = $request->all();
-        $channel = Channel::PAYOUT_SERVICE;
-        WebhookLog::log($channel, $data);
-        $response = SwitchService::handleWebhook($channel, $data);
+        $response = SwitchService::handleWebhook($data);
         return $this->successResponder($response);
     }
 }

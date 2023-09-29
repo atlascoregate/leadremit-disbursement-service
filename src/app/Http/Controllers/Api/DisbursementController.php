@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api;
 
 use App\Enum\Status;
 use App\Http\Requests\Api\RequeryDisbursementServiceRequest;
-use App\Jobs\RequeryDisbursementServiceJob;
 use App\Models\Transaction;
 use App\Utilities\Helpers;
 use Illuminate\Http\JsonResponse;
@@ -21,7 +20,11 @@ class DisbursementController extends Controller
 {
     use PayoutTrait;
 
-    public function requery($reference)
+    /**
+     * @param $reference
+     * @return JsonResponse
+     */
+    public function requery($reference): JsonResponse
     {
         $user = $this->getUser();
         $transaction = Transaction::where(function ($query) use ($user, $reference) {
@@ -40,7 +43,7 @@ class DisbursementController extends Controller
     /**
      * Queue Disbursement
      */
-    public function disburseQueue(DisbursmentRequest $request)
+    public function disburseQueue(DisbursmentRequest $request): JsonResponse
     {
         $data = $request->all();
         $user = $this->getUser();
