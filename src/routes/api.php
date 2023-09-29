@@ -15,6 +15,7 @@ Route::group(['prefix' => 'v1'], function () {
         Route::post('/re-query/disbursement-service', 'DisbursementController@requeryDisbursementService');
         Route::post('/verify-account-direct', 'BanksController@verifyDirect');
 
+        Route::get('/get-charges/{User:user}/{amount}/{bankCode}', 'DisbursementController@getTransactionCharge');
 
         ##External API Routes
         Route::post('/accounts/validate', 'BanksController@verifyDirect');
@@ -28,9 +29,6 @@ Route::group(['prefix' => 'v1'], function () {
             Route::get('/', 'WalletController@all');
         });
     });
-
-    Route::get('/get-charges/{User:user}/{amount}/{bankCode}', 'DisbursementController@getTransactionCharge');
-
 
     Route::group(['prefix' => 'notification'], function () {
         Route::post('/webhook-receiver', 'NotificationController@webhookReceiver');
