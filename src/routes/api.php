@@ -15,6 +15,8 @@ Route::group(['prefix' => 'v1'], function () {
         Route::post('/re-query/disbursement-service', 'DisbursementController@requeryDisbursementService');
         Route::post('/verify-account-direct', 'BanksController@verifyDirect');
 
+        Route::get('/get-charges/{User:user}/{amount}/{bankCode}', 'DisbursementController@getTransactionCharge');
+
         ##External API Routes
         Route::post('/accounts/validate', 'BanksController@verifyDirect');
         Route::post('/transact', 'DisbursementController@disburseQueue');
