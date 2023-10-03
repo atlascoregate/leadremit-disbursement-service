@@ -193,7 +193,7 @@ trait PayoutTrait
     public function updateTransaction($transaction, $response = null, $status = TransactionStatus::SUCCESSFUL, $recipient = null)
     {
         $transaction->status = $status;
-        $transaction->provider_status = isset($response->error)  ? $response->error : (isset($response->message) ? $response->message : null);
+        $transaction->provider_status = isset($response->data) ? $response->data->status : 0;
         $transaction->provider_reference = isset($response->data) ? $response->data->internalReference : 0;
         $transaction->account_reference = isset($response->data) ? $response->data->channel : 0;
         $transaction->session_id = isset($response->data) ? $response->data->processorReference : null;
