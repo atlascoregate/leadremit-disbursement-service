@@ -15,6 +15,7 @@ use App\Http\Requests\Api\Transfer\DisbursmentRequest;
 use App\Models\User;
 use App\Services\PayoutService\PayoutTrait;
 use Illuminate\Http\Request;
+use App\Services\PayoutService\PayoutAccount;
 
 class DisbursementController extends Controller
 {
@@ -108,4 +109,11 @@ class DisbursementController extends Controller
         $charges = $this->getCharge($user, $amount, $bankCode);
         return $this->successResponder(["charges" => $charges]);
     }
+
+    public function getChannelBalances()
+    {
+        $balances = (new PayoutAccount())->getChannelBalances();
+        return $this->successResponder($balances); 
+    }
+
 }

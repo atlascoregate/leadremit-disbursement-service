@@ -55,4 +55,11 @@ class PayoutAccount extends Payout implements AccountInterface
             return throw new ApiException('Invalid account number provided', 400);
         }
     }
+
+    public function getChannelBalances()
+    {
+        $endpoint = $this->constant('base_url') . '/channels/balances';
+        $response = $this->apiGet($endpoint);
+        return (isset($response->data)) ? $response->data : null;
+    }
 }
