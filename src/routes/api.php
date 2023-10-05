@@ -8,6 +8,7 @@ Route::group(['prefix' => 'v1'], function () {
         Route::get('/banks', 'BanksController@banks');
         Route::post('/verify-account', 'BanksController@verify');
         Route::post('/disburse', 'DisbursementController@disburse');
+        Route::get('/channel/balances', 'DisbursementController@getChannelBalances');
         Route::get('/requery/{reference}', 'DisbursementController@requery');
         Route::post('/queue-disburse', 'DisbursementController@disburseQueue');
         Route::post('/bulk-disburse', 'DisbursementController@disburseBulk');
