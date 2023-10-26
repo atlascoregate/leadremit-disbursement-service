@@ -16,6 +16,7 @@ class Status
     const MAIN = "Main";
     const SUB = "Sub";
     const NGN = "NGN";
+    const FAILED = "Failed";
     const DORMANT = "Dormant";
     const INCOMPLETE = "Incomplete";
 
