@@ -170,17 +170,18 @@ trait PayoutTrait
         $endpoint =  $this->constant('base_url') . '/transfers/requery/processor/force';
         $response = $this->apiPost($endpoint, ["reference" => $transaction->reference]);
 
-
         if ($this->isFailedData($response) && $transaction->status != TransactionStatus::FAILED) {
-            $transaction = $this->updateTransaction($transaction, $response, TransactionStatus::FAILED);
+
+            $transaction = $this->updateTransactionRequery($transaction, $response, TransactionStatus::FAILED);
             //reverse transaction if failed
             $this->reverseDebit($transaction, $user);
         } else if ($this->isSuccessfullData($response) && $transaction->status != TransactionStatus::SUCCESSFUL) {
             //complete debit leg
             $this->completeDebit($transaction, $user);
 
-            $transaction = $this->updateTransaction($transaction, $response);
+            $transaction = $this->updateTransactionRequery($transaction, $response);
         }
+
         return $transaction;
     }
 
@@ -193,6 +194,15 @@ trait PayoutTrait
     public function isFailedData($response)
     {
         return isset($response->data) && !in_array(strtolower($response->data->transaction_status), [strtolower(TransactionStatus::SUCCESS), strtolower(TransactionStatus::COMPLETED)]);
+    }
+
+
+    public function updateTransactionRequery($transaction, $response = null, $status = TransactionStatus::SUCCESSFUL, $recipient = null)
+    {
+        $transaction->status = $status;
+        $transaction->provider_status = isset($response->data) ? $response->data->transaction_status : 0;
+        $transaction->save();
+        return $transaction;
     }
 
 
