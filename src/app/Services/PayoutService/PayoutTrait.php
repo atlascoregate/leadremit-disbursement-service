@@ -171,11 +171,11 @@ trait PayoutTrait
         $response = $this->apiPost($endpoint, ["reference" => $transaction->reference]);
 
 
-        if ($this->isFailed($response) && $transaction->status != TransactionStatus::FAILED) {
+        if ($this->isFailedData($response) && $transaction->status != TransactionStatus::FAILED) {
             $transaction = $this->updateTransaction($transaction, $response, TransactionStatus::FAILED);
             //reverse transaction if failed
             $this->reverseDebit($transaction, $user);
-        } else if ($this->isSuccessfull($response) && $transaction->status != TransactionStatus::SUCCESSFUL) {
+        } else if ($this->isSuccessfullData($response) && $transaction->status != TransactionStatus::SUCCESSFUL) {
             //complete debit leg
             $this->completeDebit($transaction, $user);
 
@@ -183,6 +183,18 @@ trait PayoutTrait
         }
         return $transaction;
     }
+
+    public function isSuccessfullData($response)
+    {
+        return isset($response->data) && in_array(strtolower($response->data->transaction_status), [strtolower(TransactionStatus::SUCCESS), strtolower(TransactionStatus::COMPLETED)]);
+    }
+
+
+    public function isFailedData($response)
+    {
+        return isset($response->data) && !in_array(strtolower($response->data->transaction_status), [strtolower(TransactionStatus::SUCCESS), strtolower(TransactionStatus::COMPLETED)]);
+    }
+
 
     public function logTransaction($user, $reference, $charge, $data, $recipient = null)
     {

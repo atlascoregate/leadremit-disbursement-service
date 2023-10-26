@@ -17,6 +17,8 @@ use App\Models\User;
 use App\Services\PayoutService\PayoutTrait;
 use Illuminate\Http\Request;
 use App\Services\PayoutService\PayoutAccount;
+use Exception;
+use Illuminate\Support\Facades\Log;
 
 class DisbursementController extends Controller
 {
@@ -119,7 +121,14 @@ class DisbursementController extends Controller
 
     public function forceProcessorRequery(ForceProcessorRequeryRequest $request)
     {
-        $transaction = Transaction::where("reference", $request->reference)->first();
-        $response = "";
+        try {
+            $transaction = Transaction::where("reference", $request->reference)->first();
+            $processTransaction = $this->getUpdateTransaction($transaction, $transaction->user);
+
+            return $this->successResponder($transaction);
+        } catch (Exception $exception) {
+            Log::error($exception->getMessage());
+            return $this->errorResponder([], 500, 'Unable to force processor requery for provided reference');
+        }
     }
 }
