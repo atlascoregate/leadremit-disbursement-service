@@ -371,4 +371,24 @@ trait PayoutTrait
         ];
         return $charges;
     }
+
+    /**
+     *  Reverse successful(on sarepay) transaction that was failed on processor end 
+     */
+    public function reverseSuccessful(Transaction $transaction, User $user): void
+    {
+        WalletJob::dispatch($transaction, $user, LogType::REVERSE_SUCCESSFUL)->onConnection('disbursement')->onQueue('disbursement');;
+    }
+
+    /**
+     * Reverse failed(on sarepay) transaction that was successful on processor end 
+     * @param Transaction $transaction
+     * @param User $user
+     * @return void
+     */
+    public function reverseFailed(Transaction $transaction, User $user): void
+    {
+        WalletJob::dispatch($transaction, $user, LogType::REVERSE_FAILED)->onConnection('disbursement')->onQueue('disbursement');;
+    }
+
 }

@@ -12,5 +12,7 @@ enum LogType : string
     const DISBURSEMENT_DEBIT = 'disbursementDebit';
     const REVERSE_DEBIT = 'reverseDebit';
     const ACTIVE = 'Active';
+    const REVERSE_SUCCESSFUL= 'reverseSuccessful';
+    const REVERSE_FAILED= 'reverseFailed';
 
 }
