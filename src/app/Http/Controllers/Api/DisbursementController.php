@@ -127,7 +127,7 @@ class DisbursementController extends Controller
     {
         try {
             $transaction = Transaction::where("reference", $request->reference)->first();
-            $this->getUpdateTransaction($transaction, $transaction->user);
+            $transaction = $this->getUpdateTransaction($transaction, $transaction->user);
 
             return $this->successResponder($transaction);
         } catch (Exception $exception) {
