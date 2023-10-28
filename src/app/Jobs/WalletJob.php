@@ -45,6 +45,10 @@ class WalletJob implements ShouldQueue
             return AccountingService::completeWalletCharge($this->transaction, $this->user);
         } else if ($this->action === LogType::REVERSE_DEBIT) {
             return AccountingService::reverseDebit($this->transaction, $this->user);
+        } else if ($this->action === LogType::REVERSE_SUCCESSFUL) {
+            return AccountingService::reverseSuccessful($this->transaction, $this->user);
+        } else if ($this->action === LogType::REVERSE_FAILED) {
+            return AccountingService::reverseFailed($this->transaction, $this->user);
         }
     }
 }
