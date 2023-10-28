@@ -253,7 +253,7 @@ class AccountingService
         $walletLog->current_balance = $data['current_balance'];
         $walletLog->amount = $transaction->net_amount;
         $walletLog->previous_balance = $data['previous_balance'];
-        $walletLog->description = "Disbursement for transaction with reference : {$transaction->reference}";
+        $walletLog->description = "{$data['type']} Disbursement for transaction with reference : {$transaction->reference}";
         $walletLog->type = $data['type'];
         $walletLog->chanel = $transaction->channel;
         $walletLog->wallet_id = $wallet->id;
@@ -277,4 +277,135 @@ class AccountingService
     {
         return Wallet::where(['user_id' => $user->id, 'status' => WalletStatus::ACTIVE])->lockForUpdate()->first();
     }
+
+
+            /**
+     * Reverse successful(on sarepay) transaction that was failed on processor end 
+     * @param Transaction $transaction
+     * @param User $user
+     * @return bool
+     */
+    public static function reverseSuccessful(Transaction $transaction, User $user): bool
+    {
+        $amount = $transaction->net_amount;
+        // Start transaction!
+        DB::beginTransaction();
+        try {
+            $actionsTaken =  [WalletActions::CREDIT_LEDGER_BALANCE, WalletActions::CREDIT_AVAILABLE_BALANCE];
+            $existingWalletCheck = self::existingWalletChecks($user);
+
+            $previous_ledger = $existingWalletCheck->ledger_balance ?? 0;
+            $previous_available = $existingWalletCheck->available_balance ?? 0;
+            $previous_locked = $current_locked= $existingWalletCheck->locked_balance ?? 0;
+            $new_ledger = $previous_ledger + $amount;
+            $new_available = $previous_available + $amount;
+
+            // Update wallet
+            $existingWalletCheck->user_id = $user->id;
+            $existingWalletCheck->ledger_balance = $new_ledger;
+            $existingWalletCheck->previous_balance = $previous_available;
+            $existingWalletCheck->available_balance = $new_available;
+            if (!$existingWalletCheck->save()) return false;
+
+            foreach ($actionsTaken as $value) {
+                if ($value === WalletActions::CREDIT_LEDGER_BALANCE) {
+                    $logData = [
+                        "previous_balance" => $previous_available,
+                        "current_balance" => $new_available,
+                        "previous_ledger_balance" => $previous_ledger,
+                        "current_ledger" => $new_ledger,
+                        "previous_locked_balance" => $previous_locked,
+                        "current_locked" => $current_locked,
+                        "balance_type" => $value,
+                        "type" => LogType::CREDIT
+                    ];
+                } else {
+                    $logData = [
+                        "previous_balance" => $previous_available,
+                        "current_balance" => $new_available,
+                        "previous_ledger_balance" => $previous_ledger,
+                        "current_ledger" => $new_ledger,
+                        "previous_locked_balance" => $previous_locked,
+                        "current_locked" => $current_locked,
+                        "balance_type" => $value,
+                        "type" => LogType::CREDIT
+                    ];
+                }
+                $walletLogData = self::walletLog($user, $transaction, $existingWalletCheck, $logData);
+            }
+
+            self::auditCheckLog($walletLogData, $actionsTaken);
+            DB::commit();
+            return true;
+        } catch (Exception $e) {
+            DB::rollBack();
+            return false;
+        }
+    }
+
+
+    /**
+     * Reverse failed(on sarepay) transaction that was successful on processor end 
+     * @param Transaction $transaction
+     * @param User $user
+     * @return bool
+     */
+    public static function reverseFailed(Transaction $transaction, User $user): bool
+    {
+        $amount = $transaction->net_amount;
+        // Start transaction!
+        DB::beginTransaction();
+        try {
+            $actionsTaken =  [WalletActions::DEBIT_AVAILABLE_BALANCE, WalletActions::DEBIT_LEDGER_BALANCE];
+            $existingWalletCheck = self::existingWalletChecks($user);
+
+            $previous_ledger = $existingWalletCheck->ledger_balance ?? 0;
+            $previous_available = $existingWalletCheck->available_balance ?? 0;
+            $previous_locked = $current_locked= $existingWalletCheck->locked_balance ?? 0;
+            $new_ledger = $previous_ledger - $amount;
+            $new_available = $previous_available - $amount;
+
+            // Update wallet
+            $existingWalletCheck->user_id = $user->id;
+            $existingWalletCheck->ledger_balance = $new_ledger;
+            $existingWalletCheck->previous_balance = $previous_available;
+            $existingWalletCheck->available_balance = $new_available;
+            if (!$existingWalletCheck->save()) return false;
+
+            foreach ($actionsTaken as $value) {
+                if ($value === WalletActions::DEBIT_AVAILABLE_BALANCE) {
+                    $logData = [
+                        "previous_balance" => $previous_available,
+                        "current_balance" => $new_available,
+                        "previous_ledger_balance" => $previous_ledger,
+                        "current_ledger" => $new_ledger,
+                        "previous_locked_balance" => $previous_locked,
+                        "current_locked" => $current_locked,
+                        "balance_type" => $value,
+                        "type" => LogType::DEBIT
+                    ];
+                } else {
+                    $logData = [
+                        "previous_balance" => $previous_available,
+                        "current_balance" => $new_available,
+                        "previous_ledger_balance" => $previous_ledger,
+                        "current_ledger" => $new_ledger,
+                        "previous_locked_balance" => $previous_locked,
+                        "current_locked" => $current_locked,
+                        "balance_type" => $value,
+                        "type" => LogType::DEBIT
+                    ];
+                }
+                $walletLogData = self::walletLog($user, $transaction, $existingWalletCheck, $logData);
+            }
+
+            self::auditCheckLog($walletLogData, $actionsTaken);
+            DB::commit();
+            return true;
+        } catch (Exception $e) {
+            DB::rollBack();
+            return false;
+        }
+    }
+
 }
