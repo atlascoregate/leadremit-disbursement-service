@@ -28,7 +28,7 @@ class ForceProcessorRequeryRequest extends FormRequest
         return [
             "reference" => [
                 "required",
-                Rule::exists("transactions", "reference")->whereNot("status", Status::PENDING)
+                Rule::exists("transactions", "reference")
             ]
         ];
     }

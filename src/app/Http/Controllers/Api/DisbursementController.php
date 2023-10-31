@@ -7,6 +7,7 @@ use App\Http\Requests\Api\Disbursement\ForceProcessorRequeryRequest;
 use App\Http\Requests\Api\RequeryDisbursementServiceRequest;
 use App\Models\Transaction;
 use App\Utilities\Helpers;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use App\Enum\TransactionStatus;
 use App\Enum\TransactionTypes;
@@ -126,7 +127,10 @@ class DisbursementController extends Controller
     public function forceProcessorRequery(ForceProcessorRequeryRequest $request): JsonResponse
     {
         try {
-            $transaction = Transaction::where("reference", $request->reference)->first();
+            $dateFromThirtyMinutesBack = Carbon::now()->subMinutes(30);
+            $transaction = Transaction::where("reference", $request->reference)
+                            ->where("created_at", "<", $dateFromThirtyMinutesBack)
+                            ->first();
             $transaction = $this->getUpdateTransaction($transaction, $transaction->user);
 
             return $this->successResponder($transaction);
