@@ -177,10 +177,6 @@ trait PayoutTrait
         } else if ($this->isSuccessfullData($response) && $transaction->status == TransactionStatus::FAILED) {
             AccountingService::reverseFailed($transaction, $user);
             $transaction = $this->updateTransactionRequery($transaction, $response);
-        } else if ($this->isSuccessfullData($response)) {
-            AccountingService::completeWalletCharge($transaction, $user);
-        } else if ($this->isFailedData($response)) {
-            AccountingService::reverseDebit($transaction, $user);
         }
 
         return $transaction;
