@@ -119,11 +119,15 @@ class DisbursementController extends Controller
         return $this->successResponder($balances);
     }
 
-    public function forceProcessorRequery(ForceProcessorRequeryRequest $request)
+    /**
+     * @param ForceProcessorRequeryRequest $request
+     * @return JsonResponse
+     */
+    public function forceProcessorRequery(ForceProcessorRequeryRequest $request): JsonResponse
     {
         try {
             $transaction = Transaction::where("reference", $request->reference)->first();
-            $processTransaction = $this->getUpdateTransaction($transaction, $transaction->user);
+            $transaction = $this->getUpdateTransaction($transaction, $transaction->user);
 
             return $this->successResponder($transaction);
         } catch (Exception $exception) {

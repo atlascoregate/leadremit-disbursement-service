@@ -6,6 +6,7 @@ use App\Enum\Channel;
 use App\Enum\LogType;
 use App\Models\ApiLog;
 use App\Models\Charge;
+use App\Services\AccountingService;
 use GuzzleHttp\Client;
 use App\Models\Transaction;
 use App\Enum\TransactionStatus;
@@ -170,15 +171,13 @@ trait PayoutTrait
         $endpoint =  $this->constant('base_url') . '/transfers/requery/processor/force';
         $response = $this->apiPost($endpoint, ["reference" => $transaction->reference]);
 
-        if ($this->isFailedData($response) && $transaction->status != TransactionStatus::FAILED) {
-
-            $transaction = $this->updateTransactionRequery($transaction, $response, TransactionStatus::FAILED);
+        if ($this->isFailedData($response) && $transaction->status == TransactionStatus::SUCCESSFUL) {
             //reverse transaction if failed
-            $this->reverseDebit($transaction, $user);
-        } else if ($this->isSuccessfullData($response) && $transaction->status != TransactionStatus::SUCCESSFUL) {
+            AccountingService::reverseSuccessful($transaction, $user);
+            $transaction = $this->updateTransactionRequery($transaction, $response, TransactionStatus::FAILED);
+        } else if ($this->isSuccessfullData($response) && $transaction->status == TransactionStatus::FAILED) {
             //complete debit leg
-            $this->completeDebit($transaction, $user);
-
+            AccountingService::reverseFailed($transaction, $user);
             $transaction = $this->updateTransactionRequery($transaction, $response);
         }
 
@@ -373,7 +372,7 @@ trait PayoutTrait
     }
 
     /**
-     *  Reverse successful(on sarepay) transaction that was failed on processor end 
+     *  Reverse successful(on sarepay) transaction that was failed on processor end
      */
     public function reverseSuccessful(Transaction $transaction, User $user): void
     {
@@ -381,7 +380,7 @@ trait PayoutTrait
     }
 
     /**
-     * Reverse failed(on sarepay) transaction that was successful on processor end 
+     * Reverse failed(on sarepay) transaction that was successful on processor end
      * @param Transaction $transaction
      * @param User $user
      * @return void
