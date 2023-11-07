@@ -172,11 +172,9 @@ trait PayoutTrait
         $response = $this->apiPost($endpoint, ["reference" => $transaction->reference]);
 
         if ($this->isFailedData($response) && $transaction->status == TransactionStatus::SUCCESSFUL) {
-            //reverse transaction if failed
             AccountingService::reverseSuccessful($transaction, $user);
             $transaction = $this->updateTransactionRequery($transaction, $response, TransactionStatus::FAILED);
         } else if ($this->isSuccessfullData($response) && $transaction->status == TransactionStatus::FAILED) {
-            //complete debit leg
             AccountingService::reverseFailed($transaction, $user);
             $transaction = $this->updateTransactionRequery($transaction, $response);
         }

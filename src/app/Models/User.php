@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Enum\BalanceTypes;
 use App\Enum\Channel;
 use App\Enum\LogType;
+use App\Enum\Status;
 use Laravel\Passport\HasApiTokens;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -100,8 +101,6 @@ class User extends Authenticatable
 
     public function balance(string $balanceType)
     {
-        return $this->hasOne(Wallet::class)->value($balanceType) ?? 0;
+        return $this->hasOne(Wallet::class)->where("status", Status::ACTIVE)->value($balanceType) ?? 0;
     }
-
-
 }

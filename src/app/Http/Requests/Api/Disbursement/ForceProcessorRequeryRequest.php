@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Api\Disbursement;
 
 use App\Enum\Status;
+use App\Enum\TransactionStatus;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -28,7 +29,7 @@ class ForceProcessorRequeryRequest extends FormRequest
         return [
             "reference" => [
                 "required",
-                Rule::exists("transactions", "reference")->whereNot("status", Status::PENDING)
+                Rule::exists("transactions", "reference")->whereNot("status", TransactionStatus::PENDING)
             ]
         ];
     }
