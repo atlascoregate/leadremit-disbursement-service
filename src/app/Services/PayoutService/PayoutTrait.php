@@ -316,7 +316,7 @@ trait PayoutTrait
      * Get Active Provider
      */
 
-    private function getActiveProvider($amount, $bankCode)
+    protected function getActiveProvider($amount, $bankCode)
     {
         $payload = [
             'amount' => $amount,

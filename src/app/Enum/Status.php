@@ -24,6 +24,7 @@ class Status
 
     const ONETIME = "Onetime";
     const PERMANENT = "Permanent";
+    const REJECTED = "Rejected";
 
     public static array $accountType = [
         self::PERSONAL, self::CORPORATE
