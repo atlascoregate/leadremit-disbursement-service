@@ -27,7 +27,7 @@ class SettlementController extends Controller
     /**
      * @throws ApiException
      */
-    public function approve(UpdateApprovalStatusRequest $request): void
+    public function approve(UpdateApprovalStatusRequest $request)
     {
         $user = $request->user();
         $settlement = Settlement::where("id", $request->settlement_id)->first();
@@ -67,6 +67,10 @@ class SettlementController extends Controller
                 $this->initiatePayout($transaction, $settlementRef, $user);
             }
         }
+        $settlement->approval_status = Status::APPROVED;
+        $settlement->save();
+
+        return $this->successResponder([]);
     }
 
     /**

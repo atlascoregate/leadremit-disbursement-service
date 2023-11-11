@@ -6,6 +6,7 @@ use App\Enum\Channel;
 use App\Enum\LogType;
 use App\Models\ApiLog;
 use App\Models\Charge;
+use App\Models\SettlementRef;
 use App\Services\AccountingService;
 use GuzzleHttp\Client;
 use App\Models\Transaction;
@@ -236,7 +237,22 @@ trait PayoutTrait
         $transaction->account_reference = isset($response->data) ? $response->data->channel : 0;
         $transaction->session_id = isset($response->data) ? $response->data->processorReference : null;
         $transaction->save();
+
+        $this->updateSettlementRef($transaction);
         return $transaction;
+    }
+
+    /**
+     * @param $transaction
+     * @return void
+     */
+    public function updateSettlementRef($transaction): void
+    {
+        $settlementRef = SettlementRef::where("reference", $transaction->reference)->where("status", Status::PENDING)->first();
+        if ($settlementRef) {
+            $settlementRef->status = $transaction->status;
+            $settlementRef->save();
+        }
     }
 
 
