@@ -16,13 +16,14 @@ class ApiKeyMiddleware
      * @param  \Closure(\Illuminate\Http\Request): (\Illuminate\Http\Response|\Illuminate\Http\RedirectResponse)  $next
      * @return \Illuminate\Http\Response|\Illuminate\Http\RedirectResponse
      */
-    private function isValid($secret_key)
+    private function isValid($secret_key, Request $request)
     {
         $secretKey = $this->merchantSecretKeyEncryption($secret_key);
         $user =  User::where('secret_key', $secret_key)->orWhere('secret_key', $secretKey)->first();
 
         if ($user) {
             session()->put('current_user', $user);
+            $request->merge(['user' => $user]);
             return true;
         }
         return false;
@@ -38,7 +39,7 @@ class ApiKeyMiddleware
             return (new Helpers())->errorResponder(null, 422, 'api-key is required');
         };
 
-        if (!$this->isValid($apiKey)) {
+        if (!$this->isValid($apiKey, $request)) {
             return (new Helpers())->errorResponder(null, 422,  'invalid api-key');
         }
 

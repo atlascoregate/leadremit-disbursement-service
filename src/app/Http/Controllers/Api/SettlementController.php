@@ -27,9 +27,9 @@ class SettlementController extends Controller
     /**
      * @throws ApiException
      */
-    public function approve(UpdateApprovalStatusRequest $request)
+    public function approve(UpdateApprovalStatusRequest $request): JsonResponse
     {
-        $user = $request->user();
+        $user = $request->user;
         $settlement = Settlement::where("id", $request->settlement_id)->first();
         $settlementRefs = SettlementRef::where("settlement_id", $settlement->id)->get();
 

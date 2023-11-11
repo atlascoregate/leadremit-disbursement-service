@@ -28,7 +28,7 @@ class UpdateApprovalStatusRequest extends FormRequest
         return [
             "settlement_id" => [
                 "required",
-                Rule::exists("settlements", "id")->where("admin_approval", Status::PENDING)
+                Rule::exists("settlements", "id")->where("approval_status", Status::PENDING)
             ]
         ];
     }
