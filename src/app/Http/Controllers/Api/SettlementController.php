@@ -11,6 +11,7 @@ use App\Http\Requests\Api\Settlement\UpdateApprovalStatusRequest;
 use App\Models\Settlement;
 use App\Models\SettlementRef;
 use App\Models\Transaction;
+use App\Models\User;
 use App\Services\AccountingService;
 use App\Services\PayoutService\PayoutAccount;
 use App\Services\PayoutService\PayoutTrait;
@@ -29,10 +30,10 @@ class SettlementController extends Controller
      */
     public function approve(UpdateApprovalStatusRequest $request): JsonResponse
     {
-        $user = $request->user;
+
         $settlement = Settlement::where("id", $request->settlement_id)->first();
         $settlementRefs = SettlementRef::where("settlement_id", $settlement->id)->get();
-
+        $user = User::where("id", $settlement->user_id)->first();
         foreach ($settlementRefs as $settlementRef) {
             $transaction = Transaction::create(
                 [
