@@ -64,6 +64,9 @@ class SettlementController extends Controller
                 $transaction->provider_status = TransactionStatus::SUCCESSFUL;
                 $transaction->save();
 
+                $settlementRef->status = Status::SUCCESSFUL;
+                $settlementRef->save();
+
                 // Initiate a payout
                 $this->initiatePayout($transaction, $settlementRef, $user);
             }
