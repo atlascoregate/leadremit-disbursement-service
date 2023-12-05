@@ -9,4 +9,5 @@ enum TransactionStatus : string
     const FAILED = 'Failed';
     const SUCCESS = 'Success';
     const COMPLETED = 'Successful';
+    const PROCESSING = "Processing";
 }

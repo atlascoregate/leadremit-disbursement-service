@@ -11,6 +11,8 @@ class Transaction extends Model
 {
     use HasFactory;
 
+    protected $guarded = [];
+
     protected $table = 'transactions';
 
     public static function logTransaction($data)
@@ -30,7 +32,7 @@ class Transaction extends Model
         $log->status = $data['status'] ?? null;
         $log->rate = $data['rate'] ?? 0;
         $log->recipient = json_encode([
-            'recipient_name' => $data['recipient_name'] ?? null, 
+            'recipient_name' => $data['recipient_name'] ?? null,
             'recipient_bank_code' => $data['recipient_bank_code'] ?? null,
             'recipient_account_number' => $data['recipient_account_number'] ?? null
         ]);
@@ -44,7 +46,7 @@ class Transaction extends Model
             'customer_reference' => $data['customer_reference'] ?? null
         ]);
         $log->session_id = $data['session_id'] ?? null;
-        
+
         $log->enable_webhook = $data['enable_webhook'] ?? false;
         $log->account_reference = $data['account_reference'] ?? null;
         $log->callback_sent_at = date('Y-m-d H:i:s');

@@ -16,6 +16,7 @@ class TransactionTypes
     const QR = "QR";
     const CARD_PROCESSING_POS = "Card Processing POS";
     const CARD_PROCESSING_WEB = "Card Processing WEB";
+    const SETTLEMENT = "Settlement";
 
 
     public static array $disbursements = [

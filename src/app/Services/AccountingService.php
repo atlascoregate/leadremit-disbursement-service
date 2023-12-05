@@ -24,7 +24,7 @@ class AccountingService
      */
     public static function debitWallet(Transaction $transaction, User $user): bool
     {
-        $amount = $transaction->amount;
+        $amount = $transaction->net_amount;
         // Start transaction!
         DB::beginTransaction();
         try {
@@ -88,7 +88,7 @@ class AccountingService
      */
     public static function completeWalletCharge(Transaction $transaction, User $user): bool
     {
-        $amount = $transaction->amount;
+        $amount = $transaction->net_amount;
         // Start transaction!
         DB::beginTransaction();
         try {
@@ -144,6 +144,70 @@ class AccountingService
     }
 
     /**
+     * Complete initial credit, this is used specifically for settlement
+     * @param Transaction $transaction
+     * @param User $user
+     * @return bool
+     */
+    public static function completeInitialCredit(Transaction $transaction, User $user): bool
+    {
+        $amount = $transaction->net_amount;
+        // Start transaction!
+        DB::beginTransaction();
+        try {
+            $actionsTaken = [WalletActions::DEBIT_LOCKED_BALANCE, WalletActions::CREDIT_AVAILABLE_BALANCE];
+            $existingWalletCheck = self::existingWalletChecks($user);
+
+            $previous_locked = $existingWalletCheck->locked_balance ?? 0;
+            $previous_available = $existingWalletCheck->available_balance ?? 0;
+            $ledger = $existingWalletCheck->ledger_balance ?? 0;
+            $new_locked = $previous_locked - $amount;
+            $new_available = $previous_available + $amount;
+
+            // Update wallet
+            $existingWalletCheck->user_id = $user->id;
+            $existingWalletCheck->available_balance = $new_available;
+            $existingWalletCheck->previous_balance = $previous_available;
+            $existingWalletCheck->locked_balance = $new_locked;
+            if (!$existingWalletCheck->save()) return false;
+
+            foreach ($actionsTaken as $value) {
+                if ($value === WalletActions::DEBIT_LOCKED_BALANCE) {
+                    $logData = [
+                        "previous_balance" => $previous_available,
+                        "current_balance" => $previous_available,
+                        "previous_ledger_balance" => $ledger,
+                        "current_ledger" => $ledger,
+                        "previous_locked_balance" => $previous_locked,
+                        "current_locked" => $new_locked,
+                        "balance_type" => $value,
+                        "type" => LogType::DEBIT
+                    ];
+                } else {
+                    $logData = [
+                        "previous_balance" => $previous_available,
+                        "current_balance" => $new_available,
+                        "previous_ledger_balance" => $ledger,
+                        "current_ledger" => $ledger,
+                        "previous_locked_balance" => $new_locked,
+                        "current_locked" => $new_locked,
+                        "balance_type" => $value,
+                        "type" => LogType::CREDIT
+                    ];
+                }
+                $walletLogData = self::walletLog($user, $transaction, $existingWalletCheck, $logData);
+            }
+
+            self::auditCheckLog($walletLogData, $actionsTaken);
+            DB::commit();
+            return true;
+        } catch (Exception $e) {
+            DB::rollBack();
+            return false;
+        }
+    }
+
+    /**
      * Reverse wallet activity upon failed response
      * @param Transaction $transaction
      * @param User $user
@@ -151,7 +215,7 @@ class AccountingService
      */
     public static function reverseDebit(Transaction $transaction, User $user): bool
     {
-        $amount = $transaction->amount;
+        $amount = $transaction->net_amount;
         // Start transaction!
         DB::beginTransaction();
         try {
@@ -280,7 +344,7 @@ class AccountingService
 
 
             /**
-     * Reverse successful(on sarepay) transaction that was failed on processor end 
+     * Reverse successful(on sarepay) transaction that was failed on processor end
      * @param Transaction $transaction
      * @param User $user
      * @return bool
@@ -345,7 +409,7 @@ class AccountingService
 
 
     /**
-     * Reverse failed(on sarepay) transaction that was successful on processor end 
+     * Reverse failed(on sarepay) transaction that was successful on processor end
      * @param Transaction $transaction
      * @param User $user
      * @return bool
