@@ -319,6 +319,7 @@ trait PayoutTrait
                 "Gtbank"     => Status::GTB,
                 "Vfd"     => Status::VFD,
                 "Wema"     => Status::WEMA,
+                "Access" => Status::ACCESS,
                 default => $this->handleNoAvailableProcessorResponse(),
             };
             return $result;
