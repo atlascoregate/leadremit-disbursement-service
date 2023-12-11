@@ -320,6 +320,7 @@ trait PayoutTrait
                 "Vfd"     => Status::VFD,
                 "Wema"     => Status::WEMA,
                 "Nibss"     => Status::NIBSS,
+                "Access" => Status::ACCESS,
                 default => $this->handleNoAvailableProcessorResponse(),
             };
             return $result;
