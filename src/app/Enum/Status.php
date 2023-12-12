@@ -13,6 +13,7 @@ class Status
     const WEMA = "Wema";
     const VFD = "Vfd";
     const GTB = "Gtb";
+    const NIBSS = "NIBSS";
     const ACCESS = "Access";
     const MAIN = "Main";
     const SUB = "Sub";
