@@ -22,6 +22,11 @@ class ApiKeyMiddleware
         $user =  User::where('secret_key', $secret_key)->orWhere('secret_key', $secretKey)->first();
 
         if ($user) {
+
+            if (!$user->kyc_verified_at || !$user->is_email_verified || !$user->status) {
+                return false;
+            }
+
             session()->put('current_user', $user);
             $request->merge(['user' => $user]);
             return true;
