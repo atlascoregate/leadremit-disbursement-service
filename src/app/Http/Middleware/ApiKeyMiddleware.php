@@ -22,6 +22,7 @@ class ApiKeyMiddleware
         $user =  User::where('secret_key', $secret_key)->orWhere('secret_key', $secretKey)->first();
 
         if ($user) {
+            
             session()->put('current_user', $user);
             $request->merge(['user' => $user]);
             return true;
