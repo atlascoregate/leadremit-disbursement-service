@@ -64,9 +64,6 @@ class SettlementController extends Controller
                 $transaction->provider_status = TransactionStatus::SUCCESSFUL;
                 $transaction->save();
 
-                $settlementRef->status = Status::SUCCESSFUL;
-                $settlementRef->save();
-
                 // Initiate a payout
                 $this->initiatePayout($transaction, $settlementRef, $user);
             }
@@ -74,6 +71,32 @@ class SettlementController extends Controller
         $settlement->approval_status = Status::APPROVED;
         $settlement->save();
 
+        return $this->successResponder([]);
+    }
+
+
+    /**
+     * @throws ApiException
+     */
+    public function retrySettlementDisbursement(SettlementRef $settlementRef): JsonResponse
+    {
+
+        $transaction = Transaction::where("provider_refernce", $settlementRef->reference)->orderBy("created_at, desc")->first();
+        if($transaction->status !== Status::FAILED) {
+            return $this->successResponder([], 400, "The settlement ref is {$transaction->status} you can only retry a failed settlement");
+        }
+
+        $user = $settlementRef->user;
+        // Call accounting service to credit the available balance
+        $credit = AccountingService::completeInitialCredit($transaction, $user);
+        if ($credit) {
+            // update transaction
+            $transaction->status = TransactionStatus::SUCCESSFUL;
+            $transaction->provider_status = TransactionStatus::SUCCESSFUL;
+            $transaction->save();
+            // Initiate a payout
+            $this->initiatePayout($transaction, $settlementRef, $user);
+        }
         return $this->successResponder([]);
     }
 

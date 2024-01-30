@@ -18,6 +18,7 @@ Route::group(['prefix' => 'v1'], function () {
         Route::post('/processor/requery', 'DisbursementController@forceProcessorRequery');
         Route::post('/settlement/approve', 'SettlementController@approve');
         Route::post('/settlement/reject', 'SettlementController@reject');
+        Route::get('/settlement-ref/{settlement_ref}/retry', 'SettlementController@retry');
 
         Route::get('/get-charges/{User:user}/{amount}/{bankCode}', 'DisbursementController@getTransactionCharge');
 
