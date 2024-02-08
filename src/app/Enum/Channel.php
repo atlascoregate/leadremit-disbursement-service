@@ -12,7 +12,7 @@ class Channel
     const PAYOUT_SERVICE = 'payout_service';
 
     public static array $disbursementServiceChannels = [
-        "Vfd", "Gtb", "Nibss"
+        "Vfd", "Gtb", "Nibss", "Access"
     ];
 
 
