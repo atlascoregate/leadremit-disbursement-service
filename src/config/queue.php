@@ -23,8 +23,9 @@ return [
         ],
 
         'disbursement' => [
-            'driver' => 'database',
-            'table' => 'disbursements_jobs',
+            'driver' => 'redis',
+            'connection' => 'default',
+            // 'table' => 'disbursements_jobs',
             'queue' => 'disbursement',
             'retry_after' => 90,
             'after_commit' => false,
