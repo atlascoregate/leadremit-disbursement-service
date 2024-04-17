@@ -27,6 +27,10 @@ class TransactionTypes
         self::VIRTUAL_ACCOUNT, self::USSD, self::CARD_PROCESSING_WEB, self::CARD_PROCESSING_POS
     ];
 
+    public static array $parentTransactionTypes = [
+        self::VIRTUAL_ACCOUNT
+    ];
+
     public static function types()
     {
         $types = [

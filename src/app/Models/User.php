@@ -46,9 +46,9 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
     ];
 
-    public function checkAccount($net_amount)
+    public function checkAccount($net_amount, $balance_type = BalanceTypes::AVAILABLE_BALANCE)
     {
-        return ($this->balance(BalanceTypes::AVAILABLE_BALANCE) >= $net_amount);
+        return ($this->balance($balance_type) >= $net_amount);
     }
 
 

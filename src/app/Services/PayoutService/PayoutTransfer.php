@@ -17,12 +17,14 @@ class PayoutTransfer extends Payout
     public $data;
     public $reference;
     public $charge;
-    public function __construct($user = null, $data = [], $reference = null, $charge = null)
+    public $parent_transaction;
+    public function __construct($user = null, $data = [], $reference = null, $charge = null, $parent_transaction = false)
     {
         $this->user = $user;
         $this->data = $data;
         $this->reference = $reference;
         $this->charge = $charge;
+        $this->parent_transaction = $parent_transaction;
     }
 
     public function queue()
@@ -31,10 +33,13 @@ class PayoutTransfer extends Payout
             $this->user,
             $this->reference,
             $this->charge,
-            $this->data
+            $this->data,
+            $this->parent_transaction
         );
 
-        $this->debit($transaction, $this->user);
+        if (is_null($this->parent_transaction)) {
+            $this->debit($transaction, $this->user);
+        }
 
         DisbursementJob::dispatch($transaction)->onConnection('disbursement')->onQueue('disbursement');
         return $transaction;
@@ -49,7 +54,9 @@ class PayoutTransfer extends Payout
             $this->data,
         );
 
-        $this->debit($transaction, $this->user);
+        if (!$this->ignoreInitialCharge) {
+            $this->debit($transaction, $this->user);
+        }
 
         return $this->payout(
             $transaction,
