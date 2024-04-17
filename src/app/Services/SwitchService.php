@@ -55,11 +55,12 @@ class SwitchService
      * @param $data
      * @param $reference
      * @param $charge
+     * @param null $parent_transaction
      * @return Transaction
      */
-    public  static function queueDisbursement($user, $data, $reference, $charge): Transaction
+    public  static function queueDisbursement($user, $data, $reference, $charge, $parent_transaction = null): Transaction
     {
-        return (new PayoutTransfer($user, $data, $reference, $charge))->queue();
+        return (new PayoutTransfer($user, $data, $reference, $charge, $parent_transaction))->queue();
     }
 
     /**

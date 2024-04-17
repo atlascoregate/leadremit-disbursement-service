@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enum\BalanceTypes;
 use App\Enum\Status;
+use App\Enum\TransactionType;
 use App\Http\Requests\Api\Disbursement\ForceProcessorRequeryRequest;
 use App\Http\Requests\Api\RequeryDisbursementServiceRequest;
 use App\Models\Transaction;
@@ -58,8 +60,17 @@ class DisbursementController extends Controller
 
         if($charge === false) return $this->errorResponder(null, 400, 'CH001 - Unable to complete payout');
 
-        $wallet = $user->checkAccount($data['amount'] + $charge['charge']);
+        // This is necessary to determine which wallet balance to check
+        $parent_transaction = null;
+        if ($request->parent_transaction && $request->parent_transaction_type) {
+            $parent_transaction = $this->buildParentTransaction($request->parent_transaction, $request->parent_transaction_type);
+        }
 
+        if ($parent_transaction) {
+            $wallet = $user->checkAccount($data['amount'] + $charge['charge'], BalanceTypes::LOCKED_BALANCE);
+        } else {
+            $wallet = $user->checkAccount($data['amount'] + $charge['charge']);
+        }
 
         if (!$wallet) return $this->errorResponder(null, 403, 'Insufficient funds to complete payout');
 
@@ -69,7 +80,7 @@ class DisbursementController extends Controller
         $data['processor_charge_id'] = $charge['processor_charge_id'];
         $data['channel'] = $charge['channel'];
 
-        $transaction =  SwitchService::queueDisbursement($user, $data, $reference, $charge['charge']);
+        $transaction =  SwitchService::queueDisbursement($user, $data, $reference, $charge['charge'], $parent_transaction);
         $response = $transaction->cleanResponse();
         return $this->successResponder($response);
     }
@@ -97,6 +108,30 @@ class DisbursementController extends Controller
         }
 
         return $this->successResponder(["message" => "{$count} transactions requeries"]);
+    }
+
+    /**
+     * @param string $id
+     * @param string $type
+     * @return null
+     */
+    private function buildParentTransaction(string $id, string $type)
+    {
+        $parent_transaction = null;
+        switch ($type) {
+            case TransactionTypes::VIRTUAL_ACCOUNT :
+                $parent_transaction = Transaction::where("id", $id)
+                    ->where("transaction_type", TransactionTypes::COLLECTION)
+                    ->where("payment_type", TransactionTypes::VIRTUAL_ACCOUNT)
+                    ->where("status", Status::FAILED)
+                    ->where("refunded", false)
+                    ->where("schedule_for_refund", true)
+                    ->first();
+                break;
+            default :
+                break;
+        }
+        return $parent_transaction;
     }
 
     /**

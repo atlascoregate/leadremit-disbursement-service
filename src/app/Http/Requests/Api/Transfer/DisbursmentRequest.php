@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Api\Transfer;
 
+use App\Enum\TransactionTypes;
 use App\Http\Requests\Api\ApiRequest;
 use Illuminate\Validation\Rule;
 
@@ -20,6 +21,16 @@ class DisbursmentRequest extends ApiRequest
                 'required',
                 Rule::unique('transactions', 'customer_reference')
             ],
+            'parent_transaction' => [
+                'sometimes',
+                'required',
+                Rule::exists('transactions', 'id')
+            ],
+            'parent_transaction_type' => [
+                'sometimes',
+                'required',
+                Rule::in(TransactionTypes::$parentTransactionTypes)
+            ]
         ];
     }
 }
