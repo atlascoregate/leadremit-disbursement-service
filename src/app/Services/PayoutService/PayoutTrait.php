@@ -20,7 +20,6 @@ use App\Enum\TransactionTypes;
 use App\Trait\PlatformChargeTrait;
 use App\Trait\ProcessorChargeTrait;
 use Exception;
-use Illuminate\Support\Facades\Log;
 
 trait PayoutTrait
 {
@@ -130,10 +129,15 @@ trait PayoutTrait
 
     public function transferDTO($recipient, $data, $user, $reference)
     {
+        if($data['narration'] != null){
+            $narration = $data['narration'] . " with reference no : " . $reference;
+        }else{
+            $narration = 'Payment with reference no : ' . $reference;
+        }
         $payload = [
 
             "reference" => $reference,
-            "narration" => $data['narration'] != null ? $data['narration'] . " with reference no : " . $reference : 'Payment with reference no : ' . $reference,
+            "narration" => $narration,
             "amount" => $data['amount'],
             "bankCode" =>  $data['bank_code'],
             "accountNumber" => $recipient->account_number,
@@ -149,7 +153,6 @@ trait PayoutTrait
         if (!$recipient)  return  $this->invalidRecipientHandler($transaction);
 
         $payload = $this->transferDTO($recipient, $data, $user,  $reference);
-        Log::info("payload for payout: ... " . $payload);
         $endpoint =  $this->constant('base_url') . '/transfers/process';
         $response = $this->apiPost($endpoint, $payload);
 
