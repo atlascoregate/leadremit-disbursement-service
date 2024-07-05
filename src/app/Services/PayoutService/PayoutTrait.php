@@ -129,10 +129,15 @@ trait PayoutTrait
 
     public function transferDTO($recipient, $data, $user, $reference)
     {
+        if($data['narration'] != null){
+            $narration = $data['narration'] . " with reference no : " . $reference;
+        }else{
+            $narration = 'Payment with reference no : ' . $reference;
+        }
         $payload = [
 
             "reference" => $reference,
-            "narration" => 'Payment with reference no : ' . $reference,
+            "narration" => $narration,
             "amount" => $data['amount'],
             "bankCode" =>  $data['bank_code'],
             "accountNumber" => $recipient->account_number,

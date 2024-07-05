@@ -36,7 +36,8 @@ class PayoutTransferProcessor extends Payout
         $data = [
             'account_number' => $recipientData->recipient_account_number,
             'bank_code' => $recipientData->recipient_bank_code,
-            'amount' => $transaction->amount
+            'amount' => $transaction->amount,
+            'narration' => $recipientData->narration
         ];
         return $this->payout(
             $transaction,
