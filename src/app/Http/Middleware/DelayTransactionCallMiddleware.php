@@ -10,7 +10,7 @@ class DelayTransactionCallMiddleware extends ThrottleRequests
 {
   protected function resolveRequestSignature($request): string
   {
-    return "{$request->user()->id}_{$request->customer_reference}";
+    return "{$request->user->id}_{$request->customer_reference}";
   }
 
   /**
