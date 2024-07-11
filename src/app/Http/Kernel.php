@@ -69,6 +69,6 @@ class Kernel extends HttpKernel
         'json.response' => \App\Http\Middleware\ForceJsonResponse::class,
         'validate-api-key' => \App\Http\Middleware\ApiKeyMiddleware::class,
         'apiLog' => ApiLogMiddleware::class,
-        'transactions.delay:1,1' => DelayTransactionCallMiddleware::class,
+        'transactions.delay' => DelayTransactionCallMiddleware::class,
     ];
 }
