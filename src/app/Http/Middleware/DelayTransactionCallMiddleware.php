@@ -20,7 +20,7 @@ class DelayTransactionCallMiddleware extends ThrottleRequests
    * @param  int  $maxAttempts
    * @return HttpException
    */
-  protected function buildException($request, $key, $maxAttempts): HttpException
+  protected function buildException($request, $key, $maxAttempts, $responseCallback = null): HttpException
   {
     $retryAfter = $this->getTimeUntilNextRetry($key);
 
