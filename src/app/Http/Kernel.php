@@ -2,8 +2,9 @@
 
 namespace App\Http;
 
-use Illuminate\Foundation\Http\Kernel as HttpKernel;
 use App\Http\Middleware\ApiLogMiddleware;
+use Illuminate\Foundation\Http\Kernel as HttpKernel;
+use App\Http\Middleware\DelayTransactionCallMiddleware;
 
 class Kernel extends HttpKernel
 {
@@ -68,5 +69,6 @@ class Kernel extends HttpKernel
         'json.response' => \App\Http\Middleware\ForceJsonResponse::class,
         'validate-api-key' => \App\Http\Middleware\ApiKeyMiddleware::class,
         'apiLog' => ApiLogMiddleware::class,
+        'transactions.delay:1,1' => DelayTransactionCallMiddleware::class,
     ];
 }

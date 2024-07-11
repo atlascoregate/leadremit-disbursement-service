@@ -27,6 +27,12 @@ class DisbursementController extends Controller
 {
     use PayoutTrait;
 
+
+    public function __construct()
+    {
+        $this->middleware('transactions.delay:1,1')->only('disburseQueue');
+    }
+
     /**
      * @param $reference
      * @return JsonResponse
