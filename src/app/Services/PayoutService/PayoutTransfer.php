@@ -10,6 +10,7 @@ use App\Jobs\WalletJob;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Services\PayoutService\Payout;
+use App\Services\AccountingService;
 
 class PayoutTransfer extends Payout
 {
@@ -68,6 +69,8 @@ class PayoutTransfer extends Payout
 
     private function debit(Transaction $transaction, User $user): void
     {
-        WalletJob::dispatch($transaction, $user, LogType::DEBIT)->onConnection('disbursement')->onQueue('disbursement');
+        //debit account immediately to cater for initial wallet balance checks
+         AccountingService::debitWallet($transaction, $user);
+        // WalletJob::dispatch($transaction, $user, LogType::DEBIT)->onConnection('disbursement')->onQueue('disbursement');
     }
 }
