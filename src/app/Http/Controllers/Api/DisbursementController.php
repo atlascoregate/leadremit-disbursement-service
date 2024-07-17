@@ -22,6 +22,7 @@ use Illuminate\Http\Request;
 use App\Services\PayoutService\PayoutAccount;
 use Exception;
 use Illuminate\Support\Facades\Log;
+use App\Services\AuditCheckService;
 
 class DisbursementController extends Controller
 {
@@ -79,6 +80,10 @@ class DisbursementController extends Controller
         }
 
         if (!$wallet) return $this->errorResponder(null, 403, 'Insufficient funds to complete payout');
+
+        //Initial check to determine of transaction will trigger a negative available balance
+        $walletDebitNegativeCheck = AuditCheckService::walletDebitNegativeCheck($data['amount'], $user);
+        if($walletDebitNegativeCheck) return $this->errorResponder(null, 403, 'Unable to proceed with transaction.');
 
         $data['revenue'] = $charge['revenue'];
         $data['channel_charge'] = $charge['channel_charge'];
@@ -179,5 +184,10 @@ class DisbursementController extends Controller
             Log::error($exception->getMessage());
             return $this->errorResponder([], 500, 'Unable to force processor requery for provided reference');
         }
+    }
+
+    private function initialAuditCheck($user, $amount)
+    {
+
     }
 }
