@@ -91,7 +91,7 @@ class DisbursementController extends Controller
         if (!$wallet) return $this->errorResponder(null, 403, 'Insufficient funds to complete payout');
 
         //Initial check to determine of transaction will trigger a negative available balance
-        $walletDebitNegativeCheck = AuditCheckService::walletDebitNegativeCheck($data['amount'], $user);
+        $walletDebitNegativeCheck = AuditCheckService::walletDebitNegativeCheck($data['amount'] + $charge['charge'], $user, $parent_transaction);
         if($walletDebitNegativeCheck) return $this->errorResponder(null, 403, 'Unable to proceed with transaction.');
 
         $data['revenue'] = $charge['revenue'];

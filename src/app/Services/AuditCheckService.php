@@ -16,15 +16,16 @@ class AuditCheckService extends AccountingService
      * @param User $user
      * @return bool
      */
-    public static function walletDebitNegativeCheck($amount, User $user): bool
+    public static function walletDebitNegativeCheck($amount, User $user, $parent_transaction): bool
     {
         try {
             $existingWalletCheck = self::existingWalletChecks($user);
+            $balanceType = ($parent_transaction)? "locked_balance" : "available_balance";
 
-            $previous_available = $existingWalletCheck->available_balance ?? 0;
-            $new_available = $previous_available - $amount;
+            $previous_balance = $existingWalletCheck->$balanceType ?? 0;
+            $new_balance = $previous_balance - $amount;
 
-            if($new_available < 0) {
+            if($new_balance < 0) {
                 return true;
             }
 
