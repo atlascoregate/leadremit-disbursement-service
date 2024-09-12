@@ -23,6 +23,7 @@ use App\Services\PayoutService\PayoutAccount;
 use Exception;
 use Illuminate\Support\Facades\Log;
 use App\Services\AuditCheckService;
+use App\Models\ExtraConfiguration;
 
 class DisbursementController extends Controller
 {
@@ -61,7 +62,15 @@ class DisbursementController extends Controller
     {
         $data = $request->all();
         $user = $this->getUser();
-        $reference = Helpers::tnxReference();;
+        $reference = Helpers::tnxReference();
+        
+        $postNoDebitCheck = $this->postNoDebitCheck($user->id);
+        
+        if($postNoDebitCheck) return $this->errorResponder(null, 400, 'PND - Unable to complete payout');
+
+        $transactionLimitCheck = $this->dailyTransactionLimitCheck($user->id);
+
+        if($transactionLimitCheck) return $this->errorResponder(null, 400, 'DTL - Unable to complete payout. Daily Transaction Limit Exceeded');
 
         $charge = $this->getCharge($user, $data['amount'], $data['bank_code']);
 
@@ -186,8 +195,53 @@ class DisbursementController extends Controller
         }
     }
 
-    private function initialAuditCheck($user, $amount)
+    /**
+     * @param int $userid
+     * @return bool
+     */
+    private function postNoDebitCheck(int $userid)
     {
+        $pndRecord = ExtraConfiguration::where([
+            "user_id"=>$userid, 
+            "key"=>Status::POST_NO_DEBIT, 
+            "status" => Status::ACTIVE
+        ])->first();
+        if(!$pndRecord)
+        {
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * @param int $userid
+     * @return bool
+     */
+    private function dailyTransactionLimitCheck(int $userid)
+    {
+        // Fetch the user's daily limit configuration
+        $dailyLimit = ExtraConfiguration::where([
+            "user_id"=>$userid, 
+            "key"=>Status::DAILY_PAYOUT_LIMIT, 
+            "status" => Status::ACTIVE
+        ])->first();
+
+        // Return false if no daily limit configuration exists
+        if (!$dailyLimit || !is_numeric($dailyLimit->value)) {
+            return false;
+        }
+
+        $totalSuccessfulTransactionAmount = Transaction::where([
+            "user_id" => $userid,
+            "status" => Status::SUCCESSFUL,
+            "transaction_type" => TransactionTypes::DISBURSEMENT
+        ])->whereBetween("created_at", [
+            Carbon::today()->startOfDay(),
+            Carbon::today()->endOfDay()
+        ])
+        ->sum("net_amount");
+
+        return $totalSuccessfulTransactionAmount > (float) $dailyLimitConfig->value;
 
     }
 }
