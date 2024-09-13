@@ -21,6 +21,8 @@ class Status
     const FAILED = "Failed";
     const DORMANT = "Dormant";
     const INCOMPLETE = "Incomplete";
+    const POST_NO_DEBIT = "post_no_debit";
+    const DAILY_PAYOUT_LIMIT = "daily_payout_limit";
 
     const ACTIVE_INT = "1";
 
