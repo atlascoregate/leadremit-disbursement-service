@@ -241,7 +241,7 @@ class DisbursementController extends Controller
         ])
         ->sum("net_amount");
 
-        return $totalSuccessfulTransactionAmount > (float) $dailyLimitConfig->value;
+        return $totalSuccessfulTransactionAmount > (float) $dailyLimit->value;
 
     }
 }
