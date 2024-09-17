@@ -337,7 +337,7 @@ class AccountingService
      * @param User $user
      * @return mixed
      */
-    private static function existingWalletChecks(User $user): mixed
+    protected static function existingWalletChecks(User $user): mixed
     {
         return Wallet::where(['user_id' => $user->id, 'status' => WalletStatus::ACTIVE])->lockForUpdate()->first();
     }
