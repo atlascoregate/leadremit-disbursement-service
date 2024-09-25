@@ -21,9 +21,9 @@ class ApiChannelKeyMiddleware
     private function isValid($secret_key, Request $request)
     {
         $secretKey = $this->merchantSecretKeyEncryption($secret_key);
-        
-            $user = DB::table('vg_users')->where('secret_key', $secret_key)->orWhere('secret_key', $secretKey)->limit(1)->get();
-        
+
+        $user = DB::table('vg_users')->where('secret_key', $secret_key)->orWhere('secret_key', $secretKey)->limit(1)->get();
+
 
         if ($user) {
 
