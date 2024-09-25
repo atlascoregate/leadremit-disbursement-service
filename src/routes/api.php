@@ -35,6 +35,11 @@ Route::group(['prefix' => 'v1'], function () {
         });
     });
 
+    Route::group(['middleware' => ['validate-channel-api-key', 'apiLog']], function () {
+
+        Route::get('/channel/admin/balances', 'AdminChannelController@getAdminChannelBalances');
+    });
+
     Route::group(['prefix' => 'notification'], function () {
         Route::post('/webhook-receiver', 'NotificationController@webhookReceiver');
     });

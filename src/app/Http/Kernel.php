@@ -68,6 +68,7 @@ class Kernel extends HttpKernel
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         'json.response' => \App\Http\Middleware\ForceJsonResponse::class,
         'validate-api-key' => \App\Http\Middleware\ApiKeyMiddleware::class,
+        'validate-channel-api-key' => \App\Http\Middleware\ApiChannelKeyMiddleware::class,
         'apiLog' => ApiLogMiddleware::class,
         'transactions.delay' => DelayTransactionCallMiddleware::class,
     ];
