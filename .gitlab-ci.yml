@@ -22,7 +22,15 @@ variables:
   APP_NAME_PROD: sarepay_disbursement_production
   SECRET_ARN_STAGING: arn:aws:secretsmanager:us-east-1:043970023913:secret:sarepay-staging-myg3lh
   SAST_EXCLUDED_ANALYZERS: "spotbugs,brakeman,flawfinder,kubesec,mobsf,nodejs-scan,semgrep,spotbugs"
-  
+  JAEGER_HOST: 44.222.214.196
+  JAEGER_SERVICE_NAME: service.name=sarepay-disbursement-production
+  JAEGER_ENABLED: true         
+  JAEGER_PORT: 6831                 
+  JAEGER_SAMPLE_RATE: 1             
+  JAEGER_HTTP_LISTENER_ENABLED: true
+  JAEGER_QUERY_LISTENER_ENABLED: true
+  JAEGER_JOB_LISTENER_ENABLED: true
+
 stages:
   - test
   - build
@@ -101,6 +109,7 @@ build-production:
 
   script:
     - aws secretsmanager get-secret-value --secret-id $SECRET_ARN --region $AWS_DEFAULT_REGION | jq -r '.SecretString' | jq -r "to_entries|map(\"\(.key)=\\\"\(.value|tostring)\\\"\")|.[]" > $ENVFILE
+    - sed -i "s/^JAEGER_SERVICE_NAME=.*/JAEGER_SERVICE_NAME=sarepay-disbursement-production/" $ENVFILE
     - cd ${PARENT_DIR}
     - docker build -t ${DOCKER_REGISTRY}/${APP_NAME_PROD}:$CI_PIPELINE_IID -f ${DOCKERFILE_DIR}/Dockerfile .
     - aws ecr get-login-password | docker login --username ${ECR_USERNAME} --password-stdin ${DOCKER_REGISTRY}
@@ -154,7 +163,7 @@ deploy-production:
   script:
     - echo ${DOCKER_REGISTRY}/${APP_NAME_PROD}:$CI_PIPELINE_IID
     - TASK_DEFINITION=$(aws ecs describe-task-definition --task-definition "$TASK_DEFINITION_NAME_PROD" --region "${AWS_DEFAULT_REGION}")
-    - NEW_CONTAINER_DEFINTIION=$(echo $TASK_DEFINITION | jq --arg IMAGE "${DOCKER_REGISTRY}/${APP_NAME_PROD}:$CI_PIPELINE_IID" '.taskDefinition.containerDefinitions[0] |= ( .image = $IMAGE | .secrets = []) | .taskDefinition.containerDefinitions[0]')
+    - NEW_CONTAINER_DEFINTIION=$(echo $TASK_DEFINITION | jq --arg IMAGE "${DOCKER_REGISTRY}/${APP_NAME_PROD}:$CI_PIPELINE_IID" --arg JAEGER_HOST "${JAEGER_HOST}" --arg JAEGER_PORT "${JAEGER_PORT}" --arg JAEGER_ENABLED "true" --arg JAEGER_SAMPLE_RATE "1" --arg JAEGER_SERVICE_NAME "${JAEGER_SERVICE_NAME}" '.taskDefinition.containerDefinitions[0] |= ( .image = $IMAGE | .secrets = [] | .environment = [{name:"JAEGER_ENABLED", value:$JAEGER_ENABLED},{name:"JAEGER_HOST", value:$JAEGER_HOST },{name:"JAEGER_PORT", value:$JAEGER_PORT},{name:"JAEGER_SAMPLE_RATE", value:$JAEGER_SAMPLE_RATE},{name:"JAEGER_SERVICE_NAME", value:$JAEGER_SERVICE_NAME }] ) | .taskDefinition.containerDefinitions[0]')
     # - NEW_CONTAINER_DEFINTIION=$(echo $TASK_DEFINITION | jq --arg IMAGE "${DOCKER_REGISTRY}/${APP_NAME}:$CI_PIPELINE_IID" --arg NAME prod-services:$CI_PIPELINE_IID --arg SECRET_ARN "${SECRET_ARN}" '.taskDefinition.containerDefinitions[0] |= ( .image = $IMAGE | .secrets = [{name:"APP_NAME", valueFrom:$SECRET_ARN },{name:"APP_ENV", valueFrom:$SECRET_ARN },{name:"APP_DEBUG", valueFrom:$SECRET_ARN },{name:"APP_URL", valueFrom:$SECRET_ARN },{name:"APP_KEY", valueFrom:$SECRET_ARN },{name:"SITE_KEY", valueFrom:$SECRET_ARN },{name:"AUTHORIZED_KEY", valueFrom:$SECRET_ARN },{name:"PORTAL_TYPE", valueFrom:$SECRET_ARN },{name:"DB_CONNECTION", valueFrom:$SECRET_ARN },{name:"DB_HOST", valueFrom:$SECRET_ARN },{name:"DB_PORT", valueFrom:$SECRET_ARN },{name:"DB_DATABASE", valueFrom:$SECRET_ARN },{name:"DB_USERNAME", valueFrom:$SECRET_ARN },{name:"DB_PASSWORD", valueFrom:$SECRET_ARN }] ) | .taskDefinition.containerDefinitions[0]')
     - echo "Registering new container definition..."
     - aws ecs register-task-definition --region "${AWS_DEFAULT_REGION}" --family "${TASK_DEFINITION_NAME_PROD}" --container-definitions "${NEW_CONTAINER_DEFINTIION}" --memory 8192 --requires-compatibilities "FARGATE" --network-mode awsvpc --execution-role-arn arn:aws:iam::043970023913:role/sarepay-disbursement-production-task-execution-role --cpu 4096 --task-role-arn arn:aws:iam::043970023913:role/sarepay-disbursement-production-task-role
