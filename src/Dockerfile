@@ -9,12 +9,18 @@ RUN apt-get update && apt-get install -y \
     libxml2-dev \
     zlib1g-dev \
     libzip-dev \
-    nano\
+    nano \
+    gcc \
+    git \
+    make \
+    autoconf \
+    libprotobuf-dev \
+    protobuf-compiler \
     zip \
     unzip 
 
 # Add and Enable PHP-PDO Extenstions
-RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd
+RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd sockets
 RUN docker-php-ext-install mysqli pdo pdo_mysql
 RUN docker-php-ext-install zip
 RUN docker-php-ext-install bcmath
