@@ -2,28 +2,30 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Enum\BalanceTypes;
-use App\Enum\Status;
-use App\Enum\TransactionType;
-use App\Http\Requests\Api\Disbursement\ForceProcessorRequeryRequest;
-use App\Http\Requests\Api\RequeryDisbursementServiceRequest;
-use App\Models\Transaction;
-use App\Utilities\Helpers;
-use Carbon\Carbon;
-use Illuminate\Http\JsonResponse;
-use App\Enum\TransactionStatus;
-use App\Enum\TransactionTypes;
-use App\Services\SwitchService;
-use App\Http\Controllers\Controller;
-use App\Http\Requests\Api\Transfer\DisbursmentRequest;
-use App\Models\User;
-use App\Services\PayoutService\PayoutTrait;
-use Illuminate\Http\Request;
-use App\Services\PayoutService\PayoutAccount;
 use Exception;
-use Illuminate\Support\Facades\Log;
-use App\Services\AuditCheckService;
+use Carbon\Carbon;
+use App\Enum\Status;
+use App\Models\User;
+use App\Enum\BalanceTypes;
+use App\Utilities\Helpers;
+use App\Models\Transaction;
+use Illuminate\Http\Request;
+use App\Enum\TransactionType;
+use App\Enum\TransactionTypes;
+use App\Enum\TransactionStatus;
+use App\Services\SwitchService;
+use Illuminate\Http\JsonResponse;
 use App\Models\ExtraConfiguration;
+use App\Services\AuditCheckService;
+use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Log;
+use App\Http\Controllers\Controller;
+use App\Services\PayoutService\PayoutTrait;
+use App\Services\PayoutService\PayoutAccount;
+use App\Http\Requests\Api\Transfer\DisbursmentRequest;
+use App\Http\Requests\Api\RequeryDisbursementServiceRequest;
+use App\Http\Requests\Api\Disbursement\ForceProcessorRequeryRequest;
+use App\Services\MifosService;
 
 class DisbursementController extends Controller
 {
@@ -100,9 +102,49 @@ class DisbursementController extends Controller
         $data['processor_charge_id'] = $charge['processor_charge_id'];
         $data['channel'] = $charge['channel'];
 
+
+        // Hold on Mifos
+        if (App::environment(['local', 'staging'])) {
+
+            $this->holdAmountOnMifos($user->id, $request->parent_transaction, $data['amount']);
+        }
+
         $transaction =  SwitchService::queueDisbursement($user, $data, $reference, $charge['charge'], $parent_transaction);
         $response = $transaction->cleanResponse();
         return $this->successResponder($response);
+    }
+
+
+    private function holdAmountOnMifos($userId, $transactionId, $amount)
+    {
+        try {
+
+            $user = User::whereId($userId)->first();
+
+            if ($user->mifos_id) {
+
+                $payload = [
+                    "external_id" => $user->mifos_id,
+                    "amount"      => $amount,
+                    "reason"      => "Temporal amount hold"
+                ];
+
+                $mifosService = new MifosService();
+
+                $response = $mifosService->hold($payload);
+
+                $mifosTransactionId = $response['data']['transaction_id'] ?? null;
+
+                if ($mifosTransactionId) {
+
+                    $transaction = Transaction::find($transactionId);
+                    $transaction->mifos_transaction_id = $mifosTransactionId;
+                    $transaction->save();
+                }
+            }
+        } catch (\Throwable $th) {
+            report($th);
+        }
     }
 
     /**
