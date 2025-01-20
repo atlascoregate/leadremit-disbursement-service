@@ -21,6 +21,7 @@ Route::group(['prefix' => 'v1'], function () {
         Route::get('/settlement-ref/{settlement_ref}/retry', 'SettlementController@retry');
 
         Route::get('/get-charges/{User:user}/{amount}/{bankCode}', 'DisbursementController@getTransactionCharge');
+        Route::get('/check-limit/{user_id}/{amount}', 'DisbursementController@checkLimit');
 
         ##External API Routes
         Route::post('/accounts/validate', 'BanksController@verifyDirect');
