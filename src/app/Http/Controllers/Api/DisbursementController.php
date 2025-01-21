@@ -25,6 +25,7 @@ use App\Services\PayoutService\PayoutAccount;
 use App\Http\Requests\Api\Transfer\DisbursmentRequest;
 use App\Http\Requests\Api\RequeryDisbursementServiceRequest;
 use App\Http\Requests\Api\Disbursement\ForceProcessorRequeryRequest;
+use App\Models\DisbursementLimit;
 use App\Services\MifosService;
 
 class DisbursementController extends Controller
@@ -65,12 +66,12 @@ class DisbursementController extends Controller
         $data = $request->all();
         $user = $this->getUser();
         $reference = Helpers::tnxReference();
-        
+
         $postNoDebitCheck = $this->postNoDebitCheck($user->id);
-        
+
         if($postNoDebitCheck) return $this->errorResponder(null, 400, 'PND - Unable to complete payout');
 
-        $transactionLimitCheck = $this->dailyTransactionLimitCheck($user->id);
+        $transactionLimitCheck = $this->dailyTransactionLimitCheck($user->id, $data['amount']);
 
         if($transactionLimitCheck) return $this->errorResponder(null, 400, 'DTL - Unable to complete payout. Daily Transaction Limit Exceeded');
 
@@ -208,7 +209,8 @@ class DisbursementController extends Controller
     public function getTransactionCharge($user, $amount, $bankCode) {
         $user = User::find($user);
         $charges = $this->getCharge($user, $amount, $bankCode);
-        return $this->successResponder(["charges" => $charges]);
+        $limit = $this->dailyTransactionLimitCheck($user->id, $amount);
+        return $this->successResponder(["charges" => $charges, "limit" => $limit]);
     }
 
     public function getChannelBalances()
@@ -244,8 +246,8 @@ class DisbursementController extends Controller
     private function postNoDebitCheck(int $userid)
     {
         $pndRecord = ExtraConfiguration::where([
-            "user_id"=>$userid, 
-            "key"=>Status::POST_NO_DEBIT, 
+            "user_id"=>$userid,
+            "key"=>Status::POST_NO_DEBIT,
             "status" => Status::ACTIVE
         ])->first();
         if(!$pndRecord)
@@ -259,18 +261,23 @@ class DisbursementController extends Controller
      * @param int $userid
      * @return bool
      */
-    private function dailyTransactionLimitCheck(int $userid)
+    private function dailyTransactionLimitCheck(int $userid, $amount)
     {
         // Fetch the user's daily limit configuration
         $dailyLimit = ExtraConfiguration::where([
-            "user_id"=>$userid, 
-            "key"=>Status::DAILY_PAYOUT_LIMIT, 
+            "user_id"=>$userid,
+            "key"=>Status::DAILY_PAYOUT_LIMIT,
             "status" => Status::ACTIVE
         ])->first();
 
         // Return false if no daily limit configuration exists
         if (!$dailyLimit || !is_numeric($dailyLimit->value)) {
-            return false;
+
+            $user = User::find($userid);
+            // Fetch the default daily limit configuration
+            $dailyLimit = DisbursementLimit::where([
+                "type" => $user->getKyc($userid)->kyc_method,
+            ])->first();
         }
 
         $totalSuccessfulTransactionAmount = Transaction::where([
@@ -283,7 +290,13 @@ class DisbursementController extends Controller
         ])
         ->sum("net_amount");
 
-        return $totalSuccessfulTransactionAmount > (float) $dailyLimit->value;
+        return $totalSuccessfulTransactionAmount + $amount >= (float) $dailyLimit->value;
 
+    }
+
+    public function checkLimit($user_id, $amount)
+    {
+        $limit = $this->dailyTransactionLimitCheck($user_id, $amount);
+        return $this->successResponder(["limit" => $limit]);
     }
 }

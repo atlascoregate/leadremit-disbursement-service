@@ -13,14 +13,11 @@ RUN apt-get update && apt-get install -y \
     gcc \
     git \
     make \
-    autoconf \
-    libprotobuf-dev \
-    protobuf-compiler \
     zip \
-    unzip 
+    unzip
 
 # Add and Enable PHP-PDO Extenstions
-RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd sockets
+RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd
 RUN docker-php-ext-install mysqli pdo pdo_mysql
 RUN docker-php-ext-install zip
 RUN docker-php-ext-install bcmath
@@ -28,7 +25,7 @@ RUN docker-php-ext-enable pdo_mysql
 
 WORKDIR /var/www/html
 
-RUN chown -R www-data:www-data /var/www 
+RUN chown -R www-data:www-data /var/www
 RUN chmod 755 /var/www
 
 RUN sed -i '/<Directory \/var\/www\/>/,/<\/Directory>/ s/AllowOverride None/AllowOverride All/' /etc/apache2/apache2.conf

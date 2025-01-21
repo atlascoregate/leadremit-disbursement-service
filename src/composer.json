@@ -12,8 +12,7 @@
         "laravel/sanctum": "^3.0",
         "laravel/tinker": "^2.7",
         "predis/predis": "^2.0",
-        "sentry/sentry-laravel": "^3.4",
-        "chocofamilyme/laravel-jaeger": "^2.0"
+        "sentry/sentry-laravel": "^3.4"
 
     },
     "require-dev": {

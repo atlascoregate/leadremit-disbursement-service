@@ -11,6 +11,7 @@ use App\Enum\Status;
 use Laravel\Passport\HasApiTokens;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
 class User extends Authenticatable
@@ -102,5 +103,16 @@ class User extends Authenticatable
     public function balance(string $balanceType)
     {
         return $this->hasOne(Wallet::class)->where("status", Status::ACTIVE)->value($balanceType) ?? 0;
+    }
+
+    public function getKyc($user_id)
+    {
+        $status = Status::ACTIVE_INT;
+        return KycRequest::where(['user_id' => $user_id, 'status' => $status])->latest()->first();
+    }
+
+    public function kycRequests(): HasMany
+    {
+        return $this->hasMany(KycRequest::class);
     }
 }
