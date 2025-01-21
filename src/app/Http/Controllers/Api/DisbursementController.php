@@ -209,7 +209,8 @@ class DisbursementController extends Controller
     public function getTransactionCharge($user, $amount, $bankCode) {
         $user = User::find($user);
         $charges = $this->getCharge($user, $amount, $bankCode);
-        return $this->successResponder(["charges" => $charges]);
+        $limit = $this->dailyTransactionLimitCheck($user->id, $amount);
+        return $this->successResponder(["charges" => $charges, "limit" => $limit]);
     }
 
     public function getChannelBalances()
