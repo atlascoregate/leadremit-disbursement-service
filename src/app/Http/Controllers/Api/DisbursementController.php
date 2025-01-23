@@ -288,7 +288,7 @@ class DisbursementController extends Controller
             Carbon::today()->startOfDay(),
             Carbon::today()->endOfDay()
         ])
-        ->sum("net_amount");
+        ->sum("amount");
 
         return $totalSuccessfulTransactionAmount + $amount >= (float) $dailyLimit->value;
 
