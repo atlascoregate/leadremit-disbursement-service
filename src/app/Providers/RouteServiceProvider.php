@@ -46,7 +46,7 @@ class RouteServiceProvider extends ServiceProvider
      */
     protected function configureRateLimiting()
     {
-        $default = 60;
+        $default = 500;
 
         if (env("APP_ENV") == "production") {
             $default = 1000;
