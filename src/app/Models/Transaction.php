@@ -89,8 +89,8 @@ class Transaction extends Model
             'processor_reference' => $this->session_id ?? null,
             'merchant_reference' => $this->customer_reference ?? null,
         ];
-        if ($this->transaction->status == TransactionStatus::FAILED) {
-            $response['failure_reason'] = $this->transaction->reason;
+        if ($this->status == TransactionStatus::FAILED) {
+            $response['failure_reason'] = $this->reason;
         }
         return $response;
     }
