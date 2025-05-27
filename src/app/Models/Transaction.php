@@ -90,7 +90,7 @@ class Transaction extends Model
             'merchant_reference' => $this->customer_reference ?? null,
         ];
         if ($this->status == TransactionStatus::FAILED) {
-            $response['failure_reason'] = $this->reason;
+            $response['failure_reason'] = $this->provider_status;
         }
         return $response;
     }
