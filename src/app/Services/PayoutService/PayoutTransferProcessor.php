@@ -63,6 +63,7 @@ class PayoutTransferProcessor extends Payout
 
         if (isset($response->status) && ($response->status == 'Pending' || $response->status == 'pending')) {
             $transaction->status = TransactionStatus::PENDING;
+            $transaction->meta = json_encode($response);
             $transaction->save();
         }   else if ($this->isFailed($response)) {
             $transaction = $this->updateTransactionStatus($transaction, $response, TransactionStatus::FAILED);
