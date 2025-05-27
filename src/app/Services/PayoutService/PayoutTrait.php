@@ -157,7 +157,11 @@ trait PayoutTrait
         $response = $this->apiPost($endpoint, $payload);
 
 
-        if ($this->isFailed($response)) {
+        if (isset($response->status) && ($response->status == 'Pending' || $response->status == 'pending')) {
+            $transaction->status = TransactionStatus::PENDING;
+            $transaction->meta = json_encode($response);
+            $transaction->save();
+        } else if ($this->isFailed($response)) {
             $transaction = $this->updateTransaction($transaction, $response, TransactionStatus::FAILED, $recipient);
             //reverse transaction if failed
             $this->reverseDebit($transaction, $user);
