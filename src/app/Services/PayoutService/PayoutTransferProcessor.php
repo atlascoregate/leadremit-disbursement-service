@@ -61,7 +61,10 @@ class PayoutTransferProcessor extends Payout
         $endpoint = $this->constant('base_url') . '/transfers/verify';
         $response = $this->apiPost($endpoint, $payload);
 
-        if ($this->isFailed($response)) {
+        if (isset($response->status) && ($response->status == 'Pending' || $response->status == 'pending')) {
+            $transaction->status = TransactionStatus::PENDING;
+            $transaction->save();
+        }   else if ($this->isFailed($response)) {
             $transaction = $this->updateTransactionStatus($transaction, $response, TransactionStatus::FAILED);
             $this->reverseDebit($transaction, $transaction->user);
         } else if ($this->isSuccessfull($response)) {
