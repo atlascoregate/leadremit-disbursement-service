@@ -52,6 +52,7 @@ class PayoutAccount extends Payout implements AccountInterface
             return $bankDTO;
         } catch(Exception $th)
         {
+            Log::warning($th);
             return throw new ApiException('Invalid account number provided', 400);
         }
     }
