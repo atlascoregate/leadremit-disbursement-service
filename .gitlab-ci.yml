@@ -63,18 +63,19 @@ code_quality:
 build-staging:
   stage: build
   image: 
-    name: amazon/aws-cli
+    name: php:8.1-cli
     entrypoint: [""]
   services:
     - docker:dind
   before_script:
-    - amazon-linux-extras install docker
-    - amazon-linux-extras install php8.1
+    - apt-get update && apt-get install -y unzip curl wget jq gnupg lsb-release ca-certificates apt-transport-https software-properties-common
+    - curl -fsSL https://get.docker.com | sh
+    - curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
+    - unzip awscliv2.zip
+    - ./aws/install
     - php -v
     - aws --version
     - docker --version
-    - yum -y install php-cli unzip
-    - yum -y install jq
     - cd ${DOCKERFILE_DIR}
 
   script:
@@ -93,18 +94,19 @@ build-staging:
 build-production:
   stage: build
   image: 
-    name: amazon/aws-cli
+    name: php:8.1-cli
     entrypoint: [""]
   services:
     - docker:dind
   before_script:
-    - amazon-linux-extras install docker
-    - amazon-linux-extras install php8.1
+    - apt-get update && apt-get install -y unzip curl wget jq gnupg lsb-release ca-certificates apt-transport-https software-properties-common
+    - curl -fsSL https://get.docker.com | sh
+    - curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
+    - unzip awscliv2.zip
+    - ./aws/install
     - php -v
     - aws --version
     - docker --version
-    - yum -y install php-cli unzip
-    - yum -y install jq
     - cd ${DOCKERFILE_DIR}
 
   script:
@@ -126,14 +128,18 @@ deploy-staging:
   dependencies:
     - build-staging
   image: 
-    name: amazon/aws-cli
+    name: ubuntu:22.04
     entrypoint: [""]
   services:
     - docker:dind
   before_script:
-    - amazon-linux-extras install docker
+    - apt-get update && apt-get install -y jq curl unzip
+    - curl -fsSL https://get.docker.com | sh
+    - curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
+    - unzip awscliv2.zip
+    - ./aws/install
     - aws --version
-    - yum -y install jq
+    - docker --version
   script:
     - echo ${DOCKER_REGISTRY}/${APP_NAME}:$CI_PIPELINE_IID
     - TASK_DEFINITION=$(aws ecs describe-task-definition --task-definition "$TASK_DEFINITION_NAME" --region "${AWS_DEFAULT_REGION}")
@@ -152,14 +158,19 @@ deploy-production:
     - build-production
     - deploy-staging
   image: 
-    name: amazon/aws-cli
+    name: ubuntu:22.04
     entrypoint: [""]
   services:
     - docker:dind
   before_script:
-    - amazon-linux-extras install docker
+    - apt-get update && apt-get install -y jq curl unzip
+    - curl -fsSL https://get.docker.com | sh
+    - curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
+    - unzip awscliv2.zip
+    - ./aws/install
     - aws --version
-    - yum -y install jq
+    - docker --version
+    
   script:
     - echo ${DOCKER_REGISTRY}/${APP_NAME_PROD}:$CI_PIPELINE_IID
     - TASK_DEFINITION=$(aws ecs describe-task-definition --task-definition "$TASK_DEFINITION_NAME_PROD" --region "${AWS_DEFAULT_REGION}")
