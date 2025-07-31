@@ -64,6 +64,7 @@ class DisbursementController extends Controller
     public function disburseQueue(DisbursmentRequest $request): JsonResponse
     {
         $data = $request->all();
+        $data['bank_code'] = ($data['bank_code'] === '000013') ? '058' : $data['bank_code'];
         $user = $this->getUser();
         $reference = Helpers::tnxReference();
 
