@@ -7,10 +7,14 @@ use App\Enum\LogType;
 use App\Enum\TransactionTypes;
 use App\Jobs\DisbursementJob;
 use App\Jobs\WalletJob;
+use App\Mail\SarepayDisbursementReceipt;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Services\PayoutService\Payout;
 use App\Services\AccountingService;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Throwable;
 
 class PayoutTransfer extends Payout
 {
@@ -42,7 +46,10 @@ class PayoutTransfer extends Payout
             $this->debit($transaction, $this->user);
         }
 
+        $this->notifyMerchant($transaction);
+
         DisbursementJob::dispatch($transaction)->onConnection('disbursement')->onQueue('disbursement');
+
         return $transaction;
     }
 
@@ -72,5 +79,16 @@ class PayoutTransfer extends Payout
         //debit account immediately to cater for initial wallet balance checks
          AccountingService::debitWallet($transaction, $user);
         // WalletJob::dispatch($transaction, $user, LogType::DEBIT)->onConnection('disbursement')->onQueue('disbursement');
+    }
+
+    private function notifyMerchant(Transaction $transaction)
+    {
+        $users = User::where('parent_id', $transaction->user->id)->latest()->pluck('email');
+        $users[] = $transaction->user->email;
+         try {
+            Mail::to($users)->send(new SarepayDisbursementReceipt($transaction));
+        } catch (Throwable $th) {
+            Log::error("Error sending payment receipt mail for transaction with reference " . $transaction->reference . " with error: " . $th->getMessage());
+        }
     }
 }

@@ -2,7 +2,7 @@
 
 namespace App\Jobs;
 
-use Illuminate\Bus\Queueable; 
+use Illuminate\Bus\Queueable;
 use App\Services\SwitchService;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Queue\InteractsWithQueue;
