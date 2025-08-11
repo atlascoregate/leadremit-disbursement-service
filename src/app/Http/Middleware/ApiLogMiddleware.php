@@ -34,7 +34,7 @@ class ApiLogMiddleware
         $data = $request->all();
         $data = $this->stripSensitiveData($data);
         $endTime = microtime(true);
-        $dataToLog  = 'Service: Ramp Collection-Service' . "\n";
+        $dataToLog  = 'Service: SarePay-Disbursement-Service' . "\n";
         $dataToLog .= 'Time: '   . gmdate("F j, Y, g:i a") . "\n";
         $dataToLog .= 'Duration: ' . number_format($endTime - LARAVEL_START, 3) . "\n";
         $dataToLog .= 'IP Address: ' . $request->header('X-Real-IP') . "\n";
@@ -44,7 +44,7 @@ class ApiLogMiddleware
         $dataToLog .= 'Input: '  . json_encode($data) . "\n";
         $dataToLog .= 'Output: ' . $response->getContent() . "\n";
 
-        $this->sendLogs($dataToLog);
+        if(env("APP_ENV") != 'local') $this->sendLogs($dataToLog);
         // ApiLoggerJob::dispatch($dataToLog)->onConnection('database')->onQueue('default');
         if ($response->status() >= 200 && $response->status() <= 299) {
             Log::info($dataToLog);
