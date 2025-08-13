@@ -27,6 +27,7 @@ use App\Http\Requests\Api\RequeryDisbursementServiceRequest;
 use App\Http\Requests\Api\Disbursement\ForceProcessorRequeryRequest;
 use App\Models\DisbursementLimit;
 use App\Services\MifosService;
+use App\Services\SigmaService;
 
 class DisbursementController extends Controller
 {
@@ -110,6 +111,8 @@ class DisbursementController extends Controller
 
             $this->holdAmountOnMifos($user->id, $request->parent_transaction, $data['amount']);
         }
+        $sigmaService = new SigmaService();
+        $sigmaService->monitorTransaction($user, $data);
 
         $transaction =  SwitchService::queueDisbursement($user, $data, $reference, $charge['charge'], $parent_transaction);
         $response = $transaction->cleanResponse();
