@@ -63,7 +63,7 @@ code_quality:
 build-staging:
   stage: build
   image: 
-    name: php:8.1-cli
+    name: php:8.1-cli-bullseye
     entrypoint: [""]
   services:
     - docker:dind
@@ -94,7 +94,7 @@ build-staging:
 build-production:
   stage: build
   image: 
-    name: php:8.1-cli
+    name: php:8.1-cli-bullseye
     entrypoint: [""]
   services:
     - docker:dind
