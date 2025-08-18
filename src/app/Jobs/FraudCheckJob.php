@@ -20,17 +20,10 @@ class FraudCheckJob implements ShouldQueue
      * @return void
      */
     protected $payload;
-    private string $apiKey;
-    private string $apiSecret;
-    private string $baseUrl;
 
     public function __construct($payload)
     {
-
-        $this->apiKey = config('api.sigma_api_key');
-        $this->apiSecret = config('api.sigma_api_secret');
-        $this->baseUrl   = config('api.sigma_base_url');
-        $this->payload   = $payload;
+        $this->payload = $payload;
     }
 
     /**
@@ -40,16 +33,18 @@ class FraudCheckJob implements ShouldQueue
      */
     public function handle()
     {
-        $url = $this->baseUrl . "/transaction-monitoring/instant";
+        $endpoint = config('api.fraud_service_url') . "/";
 
         $header = [
-            'apiKey' => $this->apiKey,
-            'apiSecret' => $this->apiSecret,
+            'Content-type' => 'application/json',
+            'client-key' => ,
             'Accept' => 'application/json',
         ];
 
         return Http::withHeaders($header)
-            ->post($url, $this->payload)
+            ->post($endpoint, $this->payload)
             ->json();
+
+
     }
 }
