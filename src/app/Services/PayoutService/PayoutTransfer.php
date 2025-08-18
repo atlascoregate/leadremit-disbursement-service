@@ -4,6 +4,7 @@ namespace App\Services\PayoutService;
 
 use App\Enum\Channel;
 use App\Enum\LogType;
+use App\Enum\Status;
 use App\Enum\TransactionTypes;
 use App\Jobs\DisbursementJob;
 use App\Jobs\WalletJob;
@@ -46,10 +47,9 @@ class PayoutTransfer extends Payout
             $this->debit($transaction, $this->user);
         }
 
-        $this->notifyMerchant($transaction);
-
         DisbursementJob::dispatch($transaction)->onConnection('disbursement')->onQueue('disbursement');
 
+        if($transaction->status == Status::SUCCESSFUL)  $this->notifyMerchant($transaction);
         return $transaction;
     }
 
