@@ -331,6 +331,7 @@ trait PayoutTrait
                 "Wema"     => Status::WEMA,
                 "Nibss"     => Status::NIBSS,
                 "Access" => Status::ACCESS,
+                "Globus" => Status::GLOBUS,
                 default => $this->handleNoAvailableProcessorResponse(),
             };
             return $result;
