@@ -7,33 +7,16 @@ use App\Jobs\FraudCheckJob;
 class SigmaService
 {
 
-    public function __construct()
-    {
-
-    }
-
-    public function monitorTransaction($user, $data)
+    public function monitorTransaction($data, $reference)
     {
         $payload = [
-            "transactionData" => [
-                "reference" => "ddsq925g",
-                "amount" => 900,
-                "receiverAccount" => "93829392233",
-                "isExternalPayment" => true,
-                "status" => true,
-                "type" => "debit",
-                "channel" => "bank transfer",
-                "transactionDate" => "2025-08-08 10:30:00",
-                "narration" => "some payment"
-            ],
-            "anonymizedUserData" => [
-                "uniqueId" => "ref32rwe323r3rd4",
-                "isBanned" => false,
-                "isIdentityVerified" => true
-            ]
+            "customer_reference" => $data['customer_reference'] ?? $reference,
+            "amount" => $data['amount'],
+            "receiverAccount" => $data['account_number'],
+            "type" => "debit",
+            "channel" => "bank transfer",
         ];
 
-        FraudCheckJob::dispatch($payload)->onConnection('disbursement')->onQueue('disbursement');
+        return FraudCheckJob::dispatch($payload)->onConnection('fraudcheck')->onQueue('fraudcheck');
     }
-
 }

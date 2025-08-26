@@ -59,6 +59,14 @@ return [
             'after_commit' => false,
         ],
 
+        'fraudcheck' => [
+            'driver' => 'database',
+            'table' => 'fraudcheck_jobs',
+            'queue' => 'fraudcheck',
+            'retry_after' => 90,
+            'after_commit' => false,
+        ],
+
     ],
 
     /*

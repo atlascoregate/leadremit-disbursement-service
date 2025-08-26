@@ -9,6 +9,7 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class FraudCheckJob implements ShouldQueue
 {
@@ -33,18 +34,20 @@ class FraudCheckJob implements ShouldQueue
      */
     public function handle()
     {
-        $endpoint = config('api.fraud_service_url') . "/";
-
+        $endpoint = config('api.fraud_service_url') . "/transaction-monitoring/disbursement";
+        $client_key = config('api.fraud_service_client_key');
+        $client_secret = config('api.fraud_service_client_secret');
         $header = [
             'Content-type' => 'application/json',
-            'client-key' => ,
+            'client-key' => base64_encode($client_key . ";" . $client_secret),
             'Accept' => 'application/json',
         ];
 
-        return Http::withHeaders($header)
+        $response = Http::withHeaders($header)
             ->post($endpoint, $this->payload)
             ->json();
 
-
+        Log::info("fraud check response... " . json_encode($response));
+        return $response;
     }
 }
