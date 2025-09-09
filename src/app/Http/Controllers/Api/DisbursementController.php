@@ -112,11 +112,6 @@ class DisbursementController extends Controller
             $this->holdAmountOnMifos($user->id, $request->parent_transaction, $data['amount']);
         }
 
-        $fraud_check = (new SigmaService())->monitorTransaction($data, $reference);
-        if($fraud_check['status'] && $fraud_check['action'] != null && $fraud_check['action'] == 'rejected'){
-            return $this->errorResponder(null, 403, 'Unable to proceed with transaction due to tansaction monitoring rules.');
-        }
-
         $transaction =  SwitchService::queueDisbursement($user, $data, $reference, $charge['charge'], $parent_transaction);
         $response = $transaction->cleanResponse();
         return $this->successResponder($response);

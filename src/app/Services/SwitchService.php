@@ -92,4 +92,17 @@ class SwitchService
     {
         return (new PayoutAccount())->getBankList();
     }
+
+    /**
+     * @param $user
+     * @param $data
+     * @param $reference
+     * @param $charge
+     * @param null $parent_transaction
+     * @return Transaction
+     */
+    public  static function queueTransactionMonitoring($data, $reference, $parent_transaction = null)
+    {
+        return (new SigmaService())->monitorTransaction($data, $reference, $parent_transaction);
+    }
 }
