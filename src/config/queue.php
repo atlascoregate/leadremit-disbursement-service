@@ -59,12 +59,17 @@ return [
             'after_commit' => false,
         ],
 
-        'fraudcheck' => [
+        'disbursementfraudcheck' => [
             'driver' => 'database',
-            'table' => 'fraudcheck_jobs',
-            'queue' => 'fraudcheck',
+            'table' => 'disbursementfraudcheck_jobs',
+            'queue' => 'disbursementfraudcheck',
             'retry_after' => 90,
             'after_commit' => false,
+            'failed' => [
+                'driver' => 'database-uuids',
+                'database' => env('DB_CONNECTION', 'mysql'),
+                'table' => 'disbursementfraudcheck_failed_jobs',
+            ],
         ],
 
     ],

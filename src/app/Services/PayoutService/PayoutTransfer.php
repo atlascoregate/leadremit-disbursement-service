@@ -48,7 +48,7 @@ class PayoutTransfer extends Payout
             $this->debit($transaction, $this->user);
         }
 
-        $fraud_check = (new SigmaService())->monitorTransaction($this->data, $this->reference, $transaction);
+        $fraud_check = (new SigmaService())->monitorTransaction($this->data, $this->reference, $transaction->created_at);
         DisbursementJob::dispatch($transaction)->onConnection('disbursement')->onQueue('disbursement');
 
         if ($transaction->status == Status::SUCCESSFUL)  $this->notifyMerchant($transaction);
