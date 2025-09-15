@@ -15,6 +15,7 @@ class Status
     const GTB = "Gtb";
     const NIBSS = "NIBSS";
     const ACCESS = "Access";
+    const GLOBUS = "Globus";
     const MAIN = "Main";
     const SUB = "Sub";
     const NGN = "NGN";
