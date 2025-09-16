@@ -114,6 +114,7 @@ class DisbursementController extends Controller
         }
 
         $transaction =  SwitchService::queueDisbursement($user, $data, $reference, $charge['charge'], $parent_transaction);
+
         $response = $transaction->cleanResponse();
         return $this->successResponder($response);
     }
@@ -306,12 +307,16 @@ class DisbursementController extends Controller
     public function handleFlagged($reference)
     {
         $transaction = Transaction::where('reference', $reference)->where('is_flagged', 1)->first();
+        if ($transaction == null) return response()->json(["status" => false, "error" => "Invalid operation"], 400);
+
+        Log::info("transaction is_flagged?... " . $transaction->is_flagged);
+
         $transaction->is_flagged = false;
         $transaction->save();
 
         DisbursementJob::dispatch($transaction)->onConnection('disbursement')->onQueue('disbursement');
         if ($transaction->status == Status::SUCCESSFUL)  $this->notifyMerchant($transaction);
-
+        Log::info("transaction status... " . $transaction->status);
         return $this->successResponder(["success" => true]);
     }
 }

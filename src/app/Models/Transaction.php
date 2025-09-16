@@ -57,6 +57,7 @@ class Transaction extends Model
         $log->platform_charge_id = $data['platform_charge_id'] ?? null;
         $log->processor_charge_id = $data['processor_charge_id'] ?? null;
         $log->parent_transaction_id = $data['parent_transaction_id'] ?? null;
+        $log->is_flagged = null;
 
         $log->save();
         return $log;

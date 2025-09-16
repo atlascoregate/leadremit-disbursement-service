@@ -27,6 +27,12 @@ class PayoutTransferProcessor extends Payout
         $transaction = $this->transaction;
         if ($transaction->status == TransactionStatus::SUCCESSFUL) return $transaction;
 
+        if ($transaction->is_flagged) {
+            $transaction->provider_status == "Transaction flagged";
+            $transaction->save();
+            return $transaction;
+        }
+
         //Audit check before sending to processor
         $auditCheck = AccountingService::auditCheck($transaction->id, [WalletActions::DEBIT_AVAILABLE_BALANCE, WalletActions::CREDIT_LOCKED_BALANCE]);
         if(!$auditCheck) return false;
