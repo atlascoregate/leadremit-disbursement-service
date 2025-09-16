@@ -25,6 +25,7 @@ use App\Services\PayoutService\PayoutAccount;
 use App\Http\Requests\Api\Transfer\DisbursmentRequest;
 use App\Http\Requests\Api\RequeryDisbursementServiceRequest;
 use App\Http\Requests\Api\Disbursement\ForceProcessorRequeryRequest;
+use App\Jobs\DisbursementJob;
 use App\Models\DisbursementLimit;
 use App\Services\MifosService;
 use App\Services\SigmaService;
@@ -300,5 +301,17 @@ class DisbursementController extends Controller
     {
         $limit = $this->dailyTransactionLimitCheck($user_id, $amount);
         return $this->successResponder(["limit" => $limit]);
+    }
+
+    public function handleFlagged($reference)
+    {
+        $transaction = Transaction::where('reference', $reference)->where('is_flagged', 1)->first();
+        $transaction->is_flagged = false;
+        $transaction->save();
+
+        DisbursementJob::dispatch($transaction)->onConnection('disbursement')->onQueue('disbursement');
+        if ($transaction->status == Status::SUCCESSFUL)  $this->notifyMerchant($transaction);
+
+        return $this->successResponder(["success" => true]);
     }
 }

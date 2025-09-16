@@ -39,6 +39,7 @@ Route::group(['prefix' => 'v1'], function () {
     Route::group(['middleware' => ['validate-channel-api-key', 'apiLog']], function () {
 
         Route::get('/channel/admin/balances', 'AdminChannelController@getAdminChannelBalances');
+        Route::post('/flagged', 'DisbursementController@handleFlagged');
     });
 
     Route::group(['prefix' => 'notification'], function () {
