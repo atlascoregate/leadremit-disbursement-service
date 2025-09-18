@@ -10,4 +10,5 @@ enum TransactionStatus : string
     const SUCCESS = 'Success';
     const COMPLETED = 'Successful';
     const PROCESSING = "Processing";
+    const FLAGGED = "Flagged";
 }

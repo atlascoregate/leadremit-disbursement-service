@@ -13,6 +13,7 @@ use App\Models\Transaction;
 use App\Models\User;
 use App\Services\PayoutService\Payout;
 use App\Services\AccountingService;
+use App\Services\SigmaService;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
@@ -47,9 +48,10 @@ class PayoutTransfer extends Payout
             $this->debit($transaction, $this->user);
         }
 
+        $fraud_check = (new SigmaService())->monitorTransaction($this->data, $this->reference, $transaction->created_at);
         DisbursementJob::dispatch($transaction)->onConnection('disbursement')->onQueue('disbursement');
 
-        if($transaction->status == Status::SUCCESSFUL)  $this->notifyMerchant($transaction);
+        if ($transaction->status == Status::SUCCESSFUL)  $this->notifyMerchant($transaction);
         return $transaction;
     }
 
@@ -77,7 +79,7 @@ class PayoutTransfer extends Payout
     private function debit(Transaction $transaction, User $user): void
     {
         //debit account immediately to cater for initial wallet balance checks
-         AccountingService::debitWallet($transaction, $user);
+        AccountingService::debitWallet($transaction, $user);
         // WalletJob::dispatch($transaction, $user, LogType::DEBIT)->onConnection('disbursement')->onQueue('disbursement');
     }
 
@@ -85,7 +87,7 @@ class PayoutTransfer extends Payout
     {
         $users = User::where('parent_id', $transaction->user->id)->latest()->pluck('email');
         $users[] = $transaction->user->email;
-         try {
+        try {
             Mail::to($users)->send(new SarepayDisbursementReceipt($transaction));
         } catch (Throwable $th) {
             Log::error("Error sending payment receipt mail for transaction with reference " . $transaction->reference . " with error: " . $th->getMessage());

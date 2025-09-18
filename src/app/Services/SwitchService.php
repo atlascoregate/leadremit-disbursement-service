@@ -92,4 +92,5 @@ class SwitchService
     {
         return (new PayoutAccount())->getBankList();
     }
+
 }
