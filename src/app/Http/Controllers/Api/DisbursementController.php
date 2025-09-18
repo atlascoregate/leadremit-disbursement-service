@@ -304,19 +304,16 @@ class DisbursementController extends Controller
         return $this->successResponder(["limit" => $limit]);
     }
 
-    public function handleFlagged($reference)
+    public function handleFlagged(Request $request)
     {
-        $transaction = Transaction::where('reference', $reference)->where('is_flagged', 1)->first();
+        $transaction = Transaction::where('reference', $request->reference)->where('is_flagged', 1)->first();
         if ($transaction == null) return response()->json(["status" => false, "error" => "Invalid operation"], 400);
-
-        Log::info("transaction is_flagged?... " . $transaction->is_flagged);
 
         $transaction->is_flagged = false;
         $transaction->save();
 
         DisbursementJob::dispatch($transaction)->onConnection('disbursement')->onQueue('disbursement');
         if ($transaction->status == Status::SUCCESSFUL)  $this->notifyMerchant($transaction);
-        Log::info("transaction status... " . $transaction->status);
-        return $this->successResponder(["success" => true]);
+        return response()->json(["status" => true, "message" => "Action was successful"], 200);
     }
 }
