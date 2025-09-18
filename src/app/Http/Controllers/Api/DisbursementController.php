@@ -25,6 +25,7 @@ use App\Services\PayoutService\PayoutAccount;
 use App\Http\Requests\Api\Transfer\DisbursmentRequest;
 use App\Http\Requests\Api\RequeryDisbursementServiceRequest;
 use App\Http\Requests\Api\Disbursement\ForceProcessorRequeryRequest;
+use App\Jobs\DisbursementJob;
 use App\Models\DisbursementLimit;
 use App\Services\MifosService;
 use App\Services\SigmaService;
@@ -113,6 +114,7 @@ class DisbursementController extends Controller
         }
 
         $transaction =  SwitchService::queueDisbursement($user, $data, $reference, $charge['charge'], $parent_transaction);
+
         $response = $transaction->cleanResponse();
         return $this->successResponder($response);
     }
@@ -300,5 +302,18 @@ class DisbursementController extends Controller
     {
         $limit = $this->dailyTransactionLimitCheck($user_id, $amount);
         return $this->successResponder(["limit" => $limit]);
+    }
+
+    public function handleFlagged(Request $request)
+    {
+        $transaction = Transaction::where('reference', $request->reference)->where('is_flagged', 1)->first();
+        if ($transaction == null) return response()->json(["status" => false, "error" => "Invalid operation"], 400);
+
+        $transaction->is_flagged = false;
+        $transaction->save();
+
+        DisbursementJob::dispatch($transaction)->onConnection('disbursement')->onQueue('disbursement');
+        if ($transaction->status == Status::SUCCESSFUL)  $this->notifyMerchant($transaction);
+        return response()->json(["status" => true, "message" => "Action was successful"], 200);
     }
 }

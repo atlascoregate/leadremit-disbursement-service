@@ -34,6 +34,9 @@ Route::group(['prefix' => 'v1'], function () {
         Route::group(['prefix' => 'wallet'], function () {
             Route::get('/', 'WalletController@all');
         });
+
+
+        Route::post('/flagged', 'DisbursementController@handleFlagged');
     });
 
     Route::group(['middleware' => ['validate-channel-api-key', 'apiLog']], function () {
