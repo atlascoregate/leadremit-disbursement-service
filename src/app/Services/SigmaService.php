@@ -7,15 +7,15 @@ use App\Jobs\FraudCheckJob;
 class SigmaService
 {
 
-    public function monitorTransaction($data, $reference, $date)
+    public function monitorTransaction($data, $reference, $date, $user)
     {
 
         $payload = [
             "reference" => $reference,
-            "customer_reference" => $data['customer_reference'],
+            "customer_reference" => $user->email,
             "amount" => $data['amount'],
             "receiverAccount" => $data['account_number'],
-            "type" => "credit",
+            "type" => "debit",
             "channel" => "bank transfer",
             "transactionDate" => $date,
         ];
