@@ -51,7 +51,6 @@ class PayoutTransfer extends Payout
         (new SigmaService())->monitorTransaction($this->data, $this->reference, $transaction->created_at, $this->user);
         DisbursementJob::dispatch($transaction)->onConnection('disbursement')->onQueue('disbursement');
 
-        if ($transaction->status == Status::SUCCESSFUL)  $this->notifyMerchant($transaction);
         return $transaction;
     }
 
@@ -83,14 +82,4 @@ class PayoutTransfer extends Payout
         // WalletJob::dispatch($transaction, $user, LogType::DEBIT)->onConnection('disbursement')->onQueue('disbursement');
     }
 
-    private function notifyMerchant(Transaction $transaction)
-    {
-        $users = User::where('parent_id', $transaction->user->id)->latest()->pluck('email');
-        $users[] = $transaction->user->email;
-        try {
-            Mail::to($users)->send(new SarepayDisbursementReceipt($transaction));
-        } catch (Throwable $th) {
-            Log::error("Error sending payment receipt mail for transaction with reference " . $transaction->reference . " with error: " . $th->getMessage());
-        }
-    }
 }
