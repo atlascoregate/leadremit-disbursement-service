@@ -7,6 +7,7 @@ use Carbon\Carbon;
 use App\Enum\Status;
 use App\Models\User;
 use App\Enum\BalanceTypes;
+use App\Enum\LogType;
 use App\Utilities\Helpers;
 use App\Models\Transaction;
 use Illuminate\Http\Request;
@@ -26,9 +27,9 @@ use App\Http\Requests\Api\Transfer\DisbursmentRequest;
 use App\Http\Requests\Api\RequeryDisbursementServiceRequest;
 use App\Http\Requests\Api\Disbursement\ForceProcessorRequeryRequest;
 use App\Jobs\DisbursementJob;
+use App\Jobs\WalletJob;
 use App\Models\DisbursementLimit;
 use App\Services\MifosService;
-use App\Services\SigmaService;
 
 class DisbursementController extends Controller
 {
@@ -309,11 +310,33 @@ class DisbursementController extends Controller
         $transaction = Transaction::where('reference', $request->reference)->where('is_flagged', 1)->first();
         if ($transaction == null) return response()->json(["status" => false, "error" => "Invalid operation"], 400);
 
+        if ($request->action === "approve") {
+            return $this->handleApproved($transaction);
+        }else{
+            return $this->handleRejected($transaction);
+        }
+
+    }
+
+    private function handleApproved($transaction) {
         $transaction->is_flagged = false;
         $transaction->save();
 
         DisbursementJob::dispatch($transaction)->onConnection('disbursement')->onQueue('disbursement');
         if ($transaction->status == Status::SUCCESSFUL)  $this->notifyMerchant($transaction);
+        return response()->json(["status" => true, "message" => "Action was successful"], 200);
+    }
+
+    private function handleRejected($transaction) {
+        $transaction->status = TransactionStatus::FAILED;
+        $transaction->reason = "Transaction flagged";
+        $transaction->provider_status = "Transaction flagged";
+        $transaction->save();
+
+        $user = User::find($transaction->user_id);
+
+        WalletJob::dispatch($transaction, $user, LogType::REVERSE_DEBIT)->onConnection('disbursement')->onQueue('disbursement');;
+
         return response()->json(["status" => true, "message" => "Action was successful"], 200);
     }
 }
