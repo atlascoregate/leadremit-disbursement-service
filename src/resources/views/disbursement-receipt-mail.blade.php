@@ -278,7 +278,7 @@
                   "
                                 valign="top">
                                 <div class="header" style="margin-bottom: 20px; padding: 10px 0 !important">
-                                    <p style="padding-left: 20px;">You just made a payout of the sum of: </p>
+                                    <p style="padding-left: 20px;">You just attempted a payout of the sum of: </p>
                                     <h1 style="padding-left: 20px;">
                                        ₦ {{ number_format($transaction->amount, 2) }}
                                     </h1>
@@ -294,6 +294,10 @@
                                             <tr>
                                                 <th>Date:</th>
                                                 <td>{{ date_format($transaction->created_at, "d M Y h:i:s") }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th>Payment Status:</th>
+                                                <td>{{ $transaction->status }}</td>
                                             </tr>
                                             <tr>
                                                 <th>Payment Channel:</th>
