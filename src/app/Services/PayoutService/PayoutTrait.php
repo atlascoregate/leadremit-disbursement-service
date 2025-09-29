@@ -17,9 +17,13 @@ use App\Models\User;
 use App\Enum\PaymentType;
 use App\Enum\Status;
 use App\Enum\TransactionTypes;
+use App\Mail\SarepayDisbursementReceipt;
 use App\Trait\PlatformChargeTrait;
 use App\Trait\ProcessorChargeTrait;
 use Exception;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Throwable;
 
 trait PayoutTrait
 {
@@ -170,6 +174,8 @@ trait PayoutTrait
             $this->completeDebit($transaction, $user);
 
             $transaction = $this->updateTransaction($transaction, $response, TransactionStatus::SUCCESSFUL, $recipient);
+
+            $this->notifyMerchant($transaction);
         } else {
             $transaction = $this->updateRecipient($transaction, $recipient);
         }
@@ -415,6 +421,19 @@ trait PayoutTrait
     public function reverseFailed(Transaction $transaction, User $user): void
     {
         WalletJob::dispatch($transaction, $user, LogType::REVERSE_FAILED)->onConnection('disbursement')->onQueue('disbursement');;
+    }
+
+    private function notifyMerchant(Transaction $transaction)
+    {
+        $users = User::where('parent_id', $transaction->user->id)->latest()->pluck('email');
+        $users[] = $transaction->user->email;
+        try {
+            Mail::to($users)->send(new SarepayDisbursementReceipt($transaction));
+        } catch (Throwable $th) {
+            Log::error("Error sending payment receipt mail for transaction with reference " . $transaction->reference . " with error: " . $th->getMessage());
+        }
+
+        return;
     }
 
 }
