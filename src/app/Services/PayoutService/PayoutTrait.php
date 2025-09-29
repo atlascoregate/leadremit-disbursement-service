@@ -175,10 +175,11 @@ trait PayoutTrait
 
             $transaction = $this->updateTransaction($transaction, $response, TransactionStatus::SUCCESSFUL, $recipient);
 
-            $this->notifyMerchant($transaction);
         } else {
             $transaction = $this->updateRecipient($transaction, $recipient);
         }
+
+        $this->notifyMerchant($transaction);
         return $transaction;
     }
 
