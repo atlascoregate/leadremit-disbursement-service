@@ -278,7 +278,7 @@
                   "
                                 valign="top">
                                 <div class="header" style="margin-bottom: 20px; padding: 10px 0 !important">
-                                    <p style="padding-left: 20px;">You just attepted a payout of the sum of: </p>
+                                    <p style="padding-left: 20px;">You just attempted a payout of the sum of: </p>
                                     <h1 style="padding-left: 20px;">
                                        ₦ {{ number_format($transaction->amount, 2) }}
                                     </h1>
