@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\SarepayDisbursementReceipt;
 use Exception;
 use App\Models\User;
 use App\Models\ApiLog;
 use App\Models\Charge;
+use App\Models\Transaction;
 use App\Utilities\Redis;
 use App\Utilities\Helpers;
 use App\Services\LogService;
@@ -15,6 +17,9 @@ use Illuminate\Foundation\Validation\ValidatesRequests;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use App\Trait\ProcessorChargeTrait;
 use App\Trait\PlatformChargeTrait;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Throwable;
 
 class Controller extends BaseController
 {
@@ -68,5 +73,18 @@ class Controller extends BaseController
             'response' => json_encode($response)
         ];
         ApiLog::logApiCall($log_data);
+    }
+
+    protected function notifyMerchant(Transaction $transaction)
+    {
+        $users = User::where('parent_id', $transaction->user->id)->latest()->pluck('email');
+        $users[] = $transaction->user->email;
+        try {
+            Mail::to($users)->send(new SarepayDisbursementReceipt($transaction));
+        } catch (Throwable $th) {
+            Log::error("Error sending payment receipt mail for transaction with reference " . $transaction->reference . " with error: " . $th->getMessage());
+        }
+
+        return;
     }
 }
