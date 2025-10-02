@@ -179,7 +179,6 @@ trait PayoutTrait
             $transaction = $this->updateRecipient($transaction, $recipient);
         }
 
-        $this->notifyMerchant($transaction);
         return $transaction;
     }
 
@@ -424,17 +423,5 @@ trait PayoutTrait
         WalletJob::dispatch($transaction, $user, LogType::REVERSE_FAILED)->onConnection('disbursement')->onQueue('disbursement');;
     }
 
-    private function notifyMerchant(Transaction $transaction)
-    {
-        $users = User::where('parent_id', $transaction->user->id)->latest()->pluck('email');
-        $users[] = $transaction->user->email;
-        try {
-            Mail::to($users)->send(new SarepayDisbursementReceipt($transaction));
-        } catch (Throwable $th) {
-            Log::error("Error sending payment receipt mail for transaction with reference " . $transaction->reference . " with error: " . $th->getMessage());
-        }
-
-        return;
-    }
 
 }
