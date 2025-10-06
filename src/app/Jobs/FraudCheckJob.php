@@ -39,6 +39,9 @@ class FraudCheckJob implements ShouldQueue
         $client_key = config('api.fraud_service_client_key');
         $client_secret = config('api.fraud_service_client_secret');
 
+        Log::info("fraud check endpoint... " . $endpoint);
+        Log::info("fraud check payload... " . json_encode($this->payload));
+
         $header = [
             'Content-type' => 'application/json',
             'client-key' => base64_encode($client_key . ";" . $client_secret),
