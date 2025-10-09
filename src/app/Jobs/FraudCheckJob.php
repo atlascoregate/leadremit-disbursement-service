@@ -72,12 +72,11 @@ class FraudCheckJob implements ShouldQueue
 
     private function isPaymentApproved($fraud_check)
     {
-
         if (!$fraud_check['status']) {
             return null;
         } else {
-            if ($fraud_check['data']['action']['result'] == 'approved') return true;
-            else return false;
+            if ($fraud_check['data']['action']['result'] == 'rejected') return false;
+            else return true;
         }
     }
 }
