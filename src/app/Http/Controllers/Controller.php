@@ -78,7 +78,7 @@ class Controller extends BaseController
     protected function notifyMerchant(Transaction $transaction)
     {
         $users = User::where('parent_id', $transaction->user->id)
-            ->where('status', false)
+            ->where('status', true)
             ->latest()
             ->pluck('email');
 
