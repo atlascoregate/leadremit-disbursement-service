@@ -77,7 +77,11 @@ class Controller extends BaseController
 
     protected function notifyMerchant(Transaction $transaction)
     {
-        $users = User::where('parent_id', $transaction->user->id)->latest()->pluck('email');
+        $users = User::where('parent_id', $transaction->user->id)
+            ->where('status', true)
+            ->latest()
+            ->pluck('email');
+
         $users[] = $transaction->user->email;
         try {
             Mail::to($users)->send(new SarepayDisbursementReceipt($transaction));
