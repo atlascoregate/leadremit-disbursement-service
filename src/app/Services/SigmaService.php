@@ -23,7 +23,7 @@ class SigmaService
         ];
 
 
-        return FraudCheckJob::dispatch($payload)->onConnection('disbursement')->onQueue('disbursement');
+        return FraudCheckJob::dispatch($payload)->onConnection('disbursementfraudcheck')->onQueue('disbursementfraudcheck');
     }
 
 }
