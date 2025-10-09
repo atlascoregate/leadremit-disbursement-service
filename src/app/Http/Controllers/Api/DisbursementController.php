@@ -321,11 +321,12 @@ class DisbursementController extends Controller
     }
 
     private function handleApproved($transaction) {
-        $transaction->is_flagged = false;
-        $transaction->save();
-
         DisbursementJob::dispatch($transaction)->onConnection('disbursement')->onQueue('disbursement');
-        if ($transaction->status == Status::SUCCESSFUL)  $this->notifyMerchant($transaction);
+        if ($transaction->status == Status::SUCCESSFUL){
+            $transaction->is_flagged = false;
+            $transaction->save();
+            $this->notifyMerchant($transaction);
+        }
         return response()->json(["status" => true, "message" => "Action was successful"], 200);
     }
 
