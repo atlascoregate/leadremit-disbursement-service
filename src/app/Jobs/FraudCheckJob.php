@@ -60,9 +60,9 @@ class FraudCheckJob implements ShouldQueue
     private function handleFraudCheckResponse($response, $reference)
     {
         $transaction = Transaction::where("reference", $reference)->first();
-        $is_approved = $this->isPaymentApproved($response);
+        $is_rejected = $this->isPaymentRejected($response);
 
-        if ($is_approved == false) {
+        if ($is_rejected == true) {
             $transaction->is_flagged = true;
             $transaction->save();
         }
@@ -70,14 +70,9 @@ class FraudCheckJob implements ShouldQueue
         return;
     }
 
-    private function isPaymentApproved($fraud_check)
+    private function isPaymentRejected($fraud_check)
     {
-
-        if (!$fraud_check['status']) {
-            return null;
-        } else {
-            if ($fraud_check['data']['action']['result'] == 'approved') return true;
-            else return false;
-        }
+        if ($fraud_check['status'] && $fraud_check['data']['action']['result'] == 'rejected') return true;
+        else return false;
     }
 }
