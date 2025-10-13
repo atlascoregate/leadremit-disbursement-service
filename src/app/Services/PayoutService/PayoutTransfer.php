@@ -48,7 +48,7 @@ class PayoutTransfer extends Payout
             $this->debit($transaction, $this->user);
         }
 
-        (new SigmaService())->monitorTransaction($this->data, $this->reference, $transaction->created_at, $this->user);
+        if (env('APP_ENV') != 'production') (new SigmaService())->monitorTransaction($this->data, $this->reference, $transaction->created_at, $this->user);
         DisbursementJob::dispatch($transaction)->onConnection('disbursement')->onQueue('disbursement');
 
         return $transaction;
