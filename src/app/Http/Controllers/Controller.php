@@ -75,20 +75,4 @@ class Controller extends BaseController
         ApiLog::logApiCall($log_data);
     }
 
-    protected function notifyMerchant(Transaction $transaction)
-    {
-        $users = User::where('parent_id', $transaction->user->id)
-            ->where('status', true)
-            ->latest()
-            ->pluck('email');
-
-        $users[] = $transaction->user->email;
-        try {
-            Mail::to($users)->send(new SarepayDisbursementReceipt($transaction));
-        } catch (Throwable $th) {
-            Log::error("Error sending payment receipt mail for transaction with reference " . $transaction->reference . " with error: " . $th->getMessage());
-        }
-
-        return;
-    }
 }
