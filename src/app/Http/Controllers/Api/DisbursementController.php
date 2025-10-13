@@ -116,7 +116,6 @@ class DisbursementController extends Controller
         }
 
         $transaction =  SwitchService::queueDisbursement($user, $data, $reference, $charge['charge'], $parent_transaction);
-        $this->notifyMerchant($transaction);
 
         $response = $transaction->cleanResponse();
         return $this->successResponder($response);
