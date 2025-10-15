@@ -17,6 +17,7 @@ class DisbursmentRequest extends ApiRequest
             'amount' => 'required',
             'account_number' => 'required',
             'narration' => 'sometimes',
+            'customer_name' => 'sometimes',
             'customer_reference' => [
                 'required',
                 Rule::unique('transactions', 'customer_reference')
