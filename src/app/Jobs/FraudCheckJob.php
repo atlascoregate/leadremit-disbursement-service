@@ -39,8 +39,7 @@ class FraudCheckJob implements ShouldQueue
         $client_key = config('api.fraud_service_client_key');
         $client_secret = config('api.fraud_service_client_secret');
 
-        Log::info("fraud check endpoint... " . $endpoint);
-        Log::info("fraud check payload... " . json_encode($this->payload));
+        Log::info("sarepay cron fraud check client key:: " . $client_key . " and client secret:: " . $client_secret);
 
         $header = [
             'Content-type' => 'application/json',
