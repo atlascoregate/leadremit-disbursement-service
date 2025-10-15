@@ -39,8 +39,7 @@ class FraudCheckJob implements ShouldQueue
         $client_key = config('api.fraud_service_client_key');
         $client_secret = config('api.fraud_service_client_secret');
 
-        Log::info("sarepay cron fraud check client key:: " . $client_key . " and client secret:: " . $client_secret);
-
+        $this->sendLogs("sarepay disbursement service fraud check client key:: " . $client_key . " and client secret:: " . $client_secret);
         $header = [
             'Content-type' => 'application/json',
             'client-key' => base64_encode($client_key . ";" . $client_secret),
@@ -73,5 +72,25 @@ class FraudCheckJob implements ShouldQueue
     {
         if ($fraud_check['status'] && $fraud_check['data']['action']['result'] == 'rejected') return true;
         else return false;
+    }
+
+    private function sendLogs($payload)
+    {
+        $url = config('api.custom_logger_url');
+        $headers = [
+            "Content-Type: application/octet-stream",
+            "Authorization: Bearer " . config('api.custom_logger_auth')
+        ];
+
+        $ch = curl_init($url);
+
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 10);
+
+        $response = curl_exec($ch);
+        curl_close($ch);
     }
 }
