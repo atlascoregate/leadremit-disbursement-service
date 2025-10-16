@@ -243,7 +243,8 @@ trait PayoutTrait
             'channel_charge' => $data['channel_charge'] ?? null,
             'platform_charge_id' => $data['platform_charge_id'] ?? null,
             'processor_charge_id' => $data['processor_charge_id'] ?? null,
-            'parent_transaction_id' => $parent_transaction ? $parent_transaction->id : null
+            'parent_transaction_id' => $parent_transaction ? $parent_transaction->id : null,
+            'customer_name' => $data['customer_name'] ?? null
         ];
         return Transaction::logTransaction($txn_data);
     }
