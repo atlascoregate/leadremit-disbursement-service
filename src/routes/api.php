@@ -35,8 +35,6 @@ Route::group(['prefix' => 'v1'], function () {
             Route::get('/', 'WalletController@all');
         });
 
-
-        Route::post('/flagged', 'DisbursementController@handleFlagged');
     });
 
     Route::group(['middleware' => ['validate-channel-api-key', 'apiLog']], function () {
@@ -47,4 +45,6 @@ Route::group(['prefix' => 'v1'], function () {
     Route::group(['prefix' => 'notification'], function () {
         Route::post('/webhook-receiver', 'NotificationController@webhookReceiver');
     });
+
+    Route::post('/flagged', 'DisbursementController@handleFlagged');
 });
