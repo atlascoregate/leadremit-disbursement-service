@@ -147,7 +147,7 @@ trait PayoutTrait
             "accountNumber" => $recipient->account_number,
             "merchantName" => $this->constant('merchant_name'),
             "merchantCode" =>  $this->constant('merchant_code'),
-            // "customerName" => $data["customer_name"]
+            "customerName" => $data["customer_name"]
         ];
         return $payload;
     }
