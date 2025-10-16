@@ -35,7 +35,8 @@ class Transaction extends Model
             'recipient_name' => $data['recipient_name'] ?? null,
             'recipient_bank_code' => $data['recipient_bank_code'] ?? null,
             'recipient_account_number' => $data['recipient_account_number'] ?? null,
-            'narration' => $data['narration'] ?? null
+            'narration' => $data['narration'] ?? null,
+            'customer_name' => $data['customer_name']
         ]);
         $log->channel = $data['chanel'] ?? null;
         $log->payment_type = TransactionTypes::TRANSFER;
