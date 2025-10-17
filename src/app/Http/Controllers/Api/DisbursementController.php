@@ -326,7 +326,7 @@ class DisbursementController extends Controller
             $transaction->save();
             $this->notifyMerchant($transaction);
         }
-        return response()->json(["status" => true, "message" => "Action was successful"], 200);
+        return response()->json(["status" => true, "message" => "Transaction approved successfully"], 200);
     }
 
     private function handleRejected($transaction) {
@@ -339,6 +339,6 @@ class DisbursementController extends Controller
 
         WalletJob::dispatch($transaction, $user, LogType::REVERSE_DEBIT)->onConnection('disbursement')->onQueue('disbursement');;
 
-        return response()->json(["status" => true, "message" => "Action was successful"], 200);
+        return response()->json(["status" => true, "message" => "Transaction rejected successfully"], 200);
     }
 }
