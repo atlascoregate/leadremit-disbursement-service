@@ -42,7 +42,7 @@ class ApiLogMiddleware
         $dataToLog .= 'Method: ' . $request->method() . "\n";
         $dataToLog .= 'Status: '    . $response->status() . "\n";
         $dataToLog .= 'Input: '  . json_encode($data) . "\n";
-        $dataToLog .= 'Output: ' . $response->getContent() . "\n";
+        if($request->path() != 'api/v1/banks') $dataToLog .= 'Output: ' . $response->getContent() . "\n";
 
         if(env("APP_ENV") != 'local') $this->sendLogs($dataToLog);
         // ApiLoggerJob::dispatch($dataToLog)->onConnection('database')->onQueue('default');
