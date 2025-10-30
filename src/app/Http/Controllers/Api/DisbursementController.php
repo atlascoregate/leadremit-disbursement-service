@@ -82,7 +82,7 @@ class DisbursementController extends Controller
 
         $charge = $this->getCharge($user, $data['amount'], $data['bank_code']);
 
-        if ($charge['channel'] == 'NIBSS' || $charge['channel'] == 'Nibss') return $this->errorResponder(null, 400, 'SNA - Service unavailable at this time. Please try again later');
+        // if ($charge['channel'] == 'NIBSS' || $charge['channel'] == 'Nibss') return $this->errorResponder(null, 400, 'SNA - Service unavailable at this time. Please try again later');
 
         if($charge === false) return $this->errorResponder(null, 400, 'CH001 - Unable to complete payout');
 
