@@ -16,3 +16,4 @@ yarn-error.log
 /.vscode
 ../docker-compose-local.yml
 app/Http/Controllers/Api/TestController.php
+.DS_Store
