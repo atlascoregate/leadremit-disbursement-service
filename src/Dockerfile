@@ -16,11 +16,13 @@ RUN apt-get update && apt-get install -y \
     zip \
     unzip
 
-# Add and Enable PHP-PDO Extenstions
-RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd
+# Fix Apache ServerName warning
+RUN echo "ServerName localhost" >> /etc/apache2/apache2.conf
+
+# Install PHP Extensions
+RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd sockets
 RUN docker-php-ext-install mysqli pdo pdo_mysql
 RUN docker-php-ext-install zip
-RUN docker-php-ext-install bcmath
 RUN docker-php-ext-enable pdo_mysql
 
 WORKDIR /var/www/html
@@ -37,5 +39,3 @@ RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local
 COPY /src ./
 
 RUN composer update --no-dev --no-interaction
-
-RUN service apache2 restart
