@@ -375,6 +375,7 @@ trait PayoutTrait
     public function getCharge($user, $amount, $bankCode)
     {
         $activeProvider = $this->getActiveProvider($amount, $bankCode);
+        Log::info("" . $activeProvider . " is the active provider for this transaction");
         //get cost settings
         $platformCharge = $this->getPlatformCost(
             $user,
@@ -384,12 +385,18 @@ trait PayoutTrait
             $activeProvider
         );
 
+        Log::info("Platform charge for this transaction is " . ($platformCharge ? $platformCharge->charge : '0'));
+
+
         $processorCharge = $this->getProcessorCost(
             TransactionTypes::DISBURSEMENT,
             PaymentType::TRANSFER,
             $amount,
             $activeProvider
         );
+
+        Log::info("Processor charge for this transaction is " . ($processorCharge ? $processorCharge->charge : '0'));
+
 
         if (!$platformCharge) return false;
 
