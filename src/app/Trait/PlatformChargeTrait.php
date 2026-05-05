@@ -28,7 +28,7 @@ trait PlatformChargeTrait
     {
         $specialCosting = PlatformCharge::whereHas(
             'users', function ($query) use ($user) {
-            return $query->where('id', $user->id);
+            return $query->where('users.id', $user->id);
         }
         )->where('transaction_type', $transaction_type)
             ->where('processor', $processor)
