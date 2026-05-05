@@ -67,6 +67,7 @@ class DisbursementController extends Controller
      */
     public function disburseQueue(DisbursmentRequest $request): JsonResponse
     {
+        Log::info("Received disbursement request: " . json_encode($request->all()));
         $data = $request->all();
         $data['bank_code'] = ($data['bank_code'] === '000013') ? '058' : $data['bank_code'];
         $user = $this->getUser();
@@ -116,6 +117,8 @@ class DisbursementController extends Controller
 
             $this->holdAmountOnMifos($user->id, $request->parent_transaction, $data['amount']);
         }
+
+        Log::info("Queuing disbursement for user: {$user->id}");
 
         $transaction =  SwitchService::queueDisbursement($user, $data, $reference, $charge['charge'], $parent_transaction);
 
